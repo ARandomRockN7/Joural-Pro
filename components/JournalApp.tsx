@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_SOURCES, describeDayState } from "@/lib/connectors";
+import { DEFAULT_SOURCES, FOLLOW_ON_SOURCES, describeDayState } from "@/lib/connectors";
 import { DAYONE_EXPORT_STATUS } from "@/lib/dayone";
 import { buildExport, REFLECTION_PROMPTS } from "@/lib/export";
 import { associationLabel, evidenceNote } from "@/lib/group";
@@ -20,6 +20,7 @@ import {
   addCalendarDays,
   deviceLocalDate,
   deviceTimeZone,
+  formatLocalClock,
   formatLocalTime,
   recordInstant,
 } from "@/lib/time";
@@ -65,7 +66,13 @@ export function JournalApp() {
   const [viewer, setViewer] = useState("Checking sign-in…");
   const [storage, setStorage] = useState<"session" | "cloud">("session");
   const [exportText, setExportText] = useState("");
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [editingPlace, setEditingPlace] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const [importError, setImportError] = useState("");
+  const [notice, setNotice] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLInputElement>(null);
   const started = useRef(performance.now());
   const [ready, setReady] = useState(false);
 
@@ -227,6 +234,8 @@ export function JournalApp() {
     const list = Array.from(files);
     const collected: JournalRecord[] = [];
     const nextIssues: ImportIssue[] = [];
+    setImportError("");
+    try {
     for (const file of list) {
       if (file.name.endsWith(".ics") || file.type === "text/calendar") {
         const result = parseIcs(await file.text(), { date, timeZone });
@@ -235,7 +244,7 @@ export function JournalApp() {
         continue;
       }
       if (file.name.endsWith(".json") || file.type === "application/json") {
-        const raw = JSON.parse(await file.text());
+        const raw = JSON.parse(await file.text()) as unknown;
         if (looksLikeNormalizedJson(raw)) {
           const result = parseNormalizedJson(raw, { date, timeZone, source: "local-json" });
           collected.push(...result.records);
@@ -272,6 +281,9 @@ export function JournalApp() {
       }
     }
     ingest(collected, nextIssues);
+    } catch {
+      setImportError("That file could not be read. Choose a JSON, calendar, photo, or audio file.");
+    }
   }
 
   function confirmPreview() {
@@ -314,6 +326,7 @@ export function JournalApp() {
   }
 
   function includeRecord(id: string) {
+    snapshot();
     setDraft((current) => ({
       ...current,
       selectedIds: current.selectedIds.includes(id)
@@ -321,7 +334,16 @@ export function JournalApp() {
         : [...current.selectedIds, id],
       outline: current.selectedIds.includes(id)
         ? current.outline
-        : `${current.outline}${current.outline ? "\n" : ""}- ${labelFor(current.records.find((record) => record.id === id))}`,
+        : `${current.outline}${current.outline ? "\n" : ""}- ${shortLabel(current.records.find((record) => record.id === id))}`,
+    }));
+  }
+
+  function showRecord(id: string) {
+    snapshot();
+    setDraft((current) => ({
+      ...current,
+      hiddenIds: current.hiddenIds.filter((item) => item !== id),
+      records: current.records.map((record) => (record.id === id ? { ...record, hidden: false } : record)),
     }));
   }
 
@@ -374,18 +396,26 @@ export function JournalApp() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id: payload.id.replace("session:", "cloud:"), payload }),
     });
-    if (!response.ok) throw new Error("Could not save cloud draft");
+    if (!response.ok) {
+      setNotice("Cloud draft could not be saved. The session draft is still in this browser.");
+      return;
+    }
     setStorage("cloud");
     setDraft((current) => ({ ...current, storage: "cloud", id: current.id.replace("session:", "cloud:") }));
+    setNotice("Cloud draft saved. It stays private and expires.");
   }
 
   async function resumeCloud() {
     const id = `cloud:${date}:${timeZone}`;
     const response = await fetch(`/api/drafts/${encodeURIComponent(id)}`);
-    if (!response.ok) return;
+    if (!response.ok) {
+      setNotice("No cloud draft is available for this day.");
+      return;
+    }
     const data = await response.json();
     setDraft(data.payload as DayDraft);
     setStorage("cloud");
+    setNotice("Cloud draft resumed.");
   }
 
   async function deleteCloud() {
@@ -395,6 +425,7 @@ export function JournalApp() {
     setDraft(emptyDraft(date, timeZone, "session"));
     setStorage("session");
     setExportText("");
+    setNotice("Draft deleted. Original imported files were left unchanged.");
   }
 
   async function startMic() {
@@ -419,44 +450,67 @@ export function JournalApp() {
     }
   }
 
+  const places = [...new Set(day.dayRecords.map((record) => record.place).filter(Boolean))] as string[];
+  const photos = day.dayRecords.filter((record) => record.type === "photo" && record.mediaUrl);
+  const hiddenRecords = day.dayRecords.filter((record) => record.hidden);
+  const cancelledRecords = context.filter((record) => record.cancelled && !record.hidden);
+  const loading = sources.some((source) => source.state === "loading");
+  const localOffCount = sources.filter((source) => !FOLLOW_ON_SOURCES.has(source.id) && (!source.enabled || source.state === "unavailable")).length;
+  const zoneOptions = ZONES.includes(timeZone) ? ZONES : [timeZone, ...ZONES];
+  const micNote = micState === "Microphone idle"
+    ? "Microphone idle. You can type, paste a transcript, or upload audio."
+    : micState;
+  const hasDay = timeline.length > 0 || cancelledRecords.length > 0 || hiddenRecords.length > 0;
+
   return (
-    <div className="app" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
-      event.preventDefault();
-      if (event.dataTransfer.files.length) void onFiles(event.dataTransfer.files);
-    }}>
+    <div
+      className={`app${dragging ? " dragging" : ""}${mobilePane === "write" ? " mobile-write" : ""}${hasDay ? " has-day" : ""}`}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragging(false);
+        if (event.dataTransfer.files.length) void onFiles(event.dataTransfer.files);
+      }}
+    >
       <header className="topbar">
         <div className="brand">
-          Journal Pro
-          <small>Reconstruct one day, then write. Synthetic demo data stays labeled.</small>
+          <strong>Journal Pro</strong>
+          <span>One day, then write</span>
         </div>
-        <div className="controls">
+        <div className="day-nav">
+          <button className="nav-step prev" onClick={() => changeDay(addCalendarDays(date, -1))}>Previous day</button>
           <label>
             Date
             <input type="date" value={date} onChange={(event) => changeDay(event.target.value)} />
           </label>
           <label>
             Time zone
-            <input list="zones" value={timeZone} onChange={(event) => changeDay(date, event.target.value)} />
-            <datalist id="zones">{ZONES.map((zone) => <option key={zone} value={zone} />)}</datalist>
+            <select value={timeZone} onChange={(event) => changeDay(date, event.target.value)}>
+              {zoneOptions.map((zone) => <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>)}
+            </select>
           </label>
-          <button onClick={() => changeDay(addCalendarDays(date, -1))}>Previous day</button>
-          <button onClick={() => changeDay(deviceLocalDate(), deviceTimeZone())}>Today</button>
-          <button onClick={() => changeDay(addCalendarDays(date, 1))}>Next day</button>
+          <button className="today" onClick={() => changeDay(deviceLocalDate(), deviceTimeZone())}>Today</button>
+          <button className="nav-step next" onClick={() => changeDay(addCalendarDays(date, 1))}>Next day</button>
+        </div>
+        <div className="header-tools">
+          <button onClick={undo} disabled={!history.length}>Undo</button>
         </div>
       </header>
 
-      <div className="banner">
-        {viewer}. Session-only drafts stay in this browser. Cloud drafts are private, expire, and need sign-in.
-        Day length: {day.windowHours} hours. {DAYONE_EXPORT_STATUS.reason}
+      <div className="subhead">
+        <p className={`status ${loading ? "loading" : importError ? "error" : dayState.kind}`} data-testid="day-state">
+          {importError || (loading ? "Loading sample records…" : dayState.message)}
+        </p>
+        <p className="quiet-meta">
+          {day.windowHours}-hour day · {viewer} · {storage === "cloud" ? "Cloud draft" : "Session draft"}
+        </p>
       </div>
 
-      <div className={`status ${dayState.kind}`} data-testid="day-state">
-        {dayState.message}
-        {metrics.timelineMs != null ? ` First timeline ${metrics.timelineMs} ms.` : ""}
-        {metrics.draftMs != null ? ` First draft ${metrics.draftMs} ms.` : ""}
-      </div>
-
-      <div className="toolbar chips">
+      <div className="toolbar">
         <button className="primary" onClick={() => void loadSample("ordinary")}>Load ordinary day</button>
         <button onClick={() => void loadSample("clock")}>Load clock-change day</button>
         <button onClick={() => void loadSample("ics")}>Load sample calendar</button>
@@ -469,135 +523,220 @@ export function JournalApp() {
           accept="application/json,.json,text/calendar,.ics,image/*,audio/*"
           onChange={(event) => event.target.files && void onFiles(event.target.files)}
         />
-        <button onClick={undo} disabled={!history.length}>Undo</button>
+        <span className="spacer" />
+        <button className="sources-toggle" onClick={() => setSourcesOpen((open) => !open)}>
+          Sources{localOffCount ? ` · ${localOffCount} off` : ""}
+        </button>
       </div>
 
-      <section className="sources">
+      <section className="sources-panel" hidden={!sourcesOpen}>
         <strong>Sources</strong>
-        <div className="chips">
+        <p className="quiet-meta">Turn a source off to see unavailable separately from an empty day. Follow-on connectors stay marked unavailable.</p>
+        <div className="source-list">
           {sources.map((source) => (
-            <button key={source.id} onClick={() => toggleSource(source.id)} title={source.detail}>
+            <button
+              key={source.id}
+              className={source.enabled ? "" : "off"}
+              onClick={() => toggleSource(source.id)}
+              title={source.detail}
+            >
               {source.label}: {source.enabled ? source.state : "unavailable"}
+              <small>{source.detail}</small>
             </button>
           ))}
         </div>
       </section>
 
-      {(preview.length > 0 || issues.length > 0) && (
+      {(preview.length > 0 || issues.length > 0 || importError) && (
         <section className="import-preview" data-testid="import-preview">
-          <strong>Import preview</strong>
-          <p className="meta">{preview.length} records ready for this day. Originals are preserved.</p>
-          {preview.map((record) => (
-            <div key={record.fingerprint}>{labelFor(record)}</div>
-          ))}
+          <h2>Import preview</h2>
+          <p className="quiet-meta">{preview.length} records ready for this day. Originals are preserved.</p>
+          <div className="preview-list">
+            {preview.map((record) => (
+              <div className="preview-row" key={record.fingerprint}>
+                <span className="badge">{typeLabel(record)}</span>
+                <span>{shortLabel(record)}</span>
+                <span className="quiet-meta">
+                  {record.allDayDate ? "All day" : recordInstant(record) ? formatLocalTime(recordInstant(record)!, timeZone) : "Time needs clarification"}
+                </span>
+              </div>
+            ))}
+          </div>
           {issues.map((issue, index) => (
             <p className="issue" key={`${issue.code}-${index}`}>{issue.message}</p>
           ))}
+          {importError ? <p className="issue">{importError}</p> : null}
           {day.dayRecords.filter((record) => record.uncertainTimestamp).map((record) => (
-            <label key={record.id} className="row">
+            <label key={record.id}>
               Assign time for {record.mediaName || record.id}
               <input type="datetime-local" onChange={(event) => clarifyTime(record.id, new Date(event.target.value).toISOString())} />
             </label>
           ))}
-          <button onClick={confirmPreview}>Keep previewed records</button>
+          <div className="import-actions">
+            <button onClick={confirmPreview}>Keep previewed records</button>
+          </div>
         </section>
       )}
 
-      <div className="mobile-switch">
-        <button className={mobilePane === "timeline" ? "primary" : ""} onClick={() => setMobilePane("timeline")}>Timeline</button>
-        <button className={mobilePane === "write" ? "primary" : ""} onClick={() => setMobilePane("write")}>Write</button>
-      </div>
+      {notice ? <p className="notice">{notice}</p> : null}
 
       <div className="workspace">
         <section className="pane timeline-pane" data-pane="timeline" hidden={mobilePane !== "timeline"}>
-          <div className="thumbs">
-            {day.dayRecords.filter((record) => record.type === "photo").map((record) => (
-              <div className="thumb" key={record.id}>{record.caption || record.mediaName || "Photo"}</div>
-            ))}
+          <div className="pane-head">
+            <h2>Timeline</h2>
+            <span className="quiet-meta">{timeline.length} active · {cancelledRecords.length} context</span>
           </div>
-          <div className="row">
-            <button onClick={() => setMapConsent(false)}>Local map only</button>
-            <button onClick={() => setMapConsent(true)}>Allow external map tiles</button>
-          </div>
-          {day.dayRecords.some((record) => record.place || record.lat != null) && (
-            <div className="map" aria-label="Optional map">
-              {mapConsent ? (
-                <p className="meta">External map tiles would send coordinates. Consent recorded. Tiles stay off until a map provider is configured.</p>
-              ) : (
-                <p className="meta">Coordinates stay on this device. Places: {[...new Set(day.dayRecords.map((record) => record.place).filter(Boolean))].join(", ") || "none"}</p>
-              )}
+          {photos.length ? (
+            <div className="thumbs">
+              {photos.map((record) => (
+                <figure className="thumb" key={record.id}>
+                  <img src={record.mediaUrl} alt={record.caption || record.mediaName || "Photo"} />
+                  <figcaption>{record.caption || record.mediaName || "Photo"}</figcaption>
+                </figure>
+              ))}
             </div>
-          )}
-          <div className="timeline" data-testid="timeline">
-            {timeline.map((record, index) => {
-              const instant = recordInstant(record);
-              const prev = timeline[index - 1];
-              const gap = prev && instant && recordInstant(prev) && instant.getTime() - recordInstant(prev)!.getTime() > 2 * 3600000;
-              return (
-                <div key={record.id}>
-                  {gap ? <div className="gap">Gap in the evidence</div> : null}
-                  <article className="card" data-record={record.id}>
-                    <div className="meta">
-                      {record.allDayDate ? `All day ${record.allDayDate}` : instant ? formatLocalTime(instant, timeZone) : "Time needs clarification"}
-                      {" · "}
-                      {record.type}
-                    </div>
-                    <strong>{labelFor(record)}</strong>
-                    <p className="note">{evidenceNote(record)}</p>
-                    {record.place ? (
-                      <label>
-                        Place
-                        <input value={record.place} onChange={(event) => correctPlace(record.id, event.target.value)} />
-                      </label>
-                    ) : null}
-                    <div className="chips">
-                      <button onClick={() => includeRecord(record.id)}>{draft.selectedIds.includes(record.id) ? "Included" : "Include"}</button>
-                      <button onClick={() => hideRecord(record.id)}>Hide</button>
-                    </div>
-                  </article>
-                </div>
-              );
-            })}
-            {context.map((record) => (
-              <article className="card cancelled" key={record.id} data-record={record.id}>
-                <div className="meta">Supporting context · {record.status}</div>
-                <strong>{labelFor(record)}</strong>
-                <p className="note">{evidenceNote(record)}</p>
-              </article>
-            ))}
-          </div>
+          ) : null}
+
+          {timeline.length === 0 && cancelledRecords.length === 0 && hiddenRecords.length === 0 ? (
+            <div className={dayState.kind === "unavailable" ? "error-state" : "empty-state"}>
+              <h3>{dayState.kind === "unavailable" ? "A source is unavailable" : "No records for this day"}</h3>
+              <p className="quiet-meta">
+                {dayState.kind === "unavailable"
+                  ? "This is not the same as an empty day. Turn the source back on, or import a local file."
+                  : "Load a synthetic sample, drop files here, or write from memory."}
+              </p>
+            </div>
+          ) : null}
+
           {day.associations.map((association) => (
-            <article className="card" key={association.id} data-association={association.id}>
-              <strong>{associationLabel(association)}</strong>
-              <p className="meta">
+            <article className="assoc" key={association.id} data-association={association.id}>
+              <strong>{association.kind === "confirmed" ? "Confirmed grouping" : "Suggested grouping"}</strong>
+              <p className="quiet-meta">{associationLabel(association)}</p>
+              <p className="quiet-meta">
                 {association.recordIds
-                  .map((id) => labelFor(day.dayRecords.find((record) => record.id === id)))
+                  .map((id) => shortLabel(day.dayRecords.find((record) => record.id === id)))
                   .join(" · ")}
               </p>
-              <div className="chips">
+              <div className="assoc-actions">
                 <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
                 <button onClick={() => rejectAssociation(association.id)}>Reject association</button>
               </div>
             </article>
           ))}
+
+          <div className="timeline" data-testid="timeline">
+            {timeline.map((record, index) => {
+              const instant = recordInstant(record);
+              const prev = timeline[index - 1];
+              const gap = prev && instant && recordInstant(prev) && instant.getTime() - recordInstant(prev)!.getTime() > 2 * 3600000;
+              const included = draft.selectedIds.includes(record.id);
+              return (
+                <div key={record.id}>
+                  {gap ? <div className="gap">Gap in the evidence</div> : null}
+                  <div className="event">
+                    <div className="rail">
+                      {record.allDayDate ? "All day" : instant ? formatLocalClock(instant, timeZone) : "Unclear"}
+                    </div>
+                    <article className={`card${included ? " included" : ""}`} data-record={record.id}>
+                      <div className="card-top">
+                        <span className="badge">{typeLabel(record)}</span>
+                        <span className="quiet-meta">
+                          {record.allDayDate ? "All day" : instant ? formatLocalTime(instant, timeZone) : "Time needs clarification"}
+                        </span>
+                      </div>
+                      <h3>{labelFor(record)}</h3>
+                      {record.type === "voice" && record.text ? <p className="quote">{record.text}</p> : null}
+                      <p className="note">{evidenceNote(record)}</p>
+                      {record.place ? (
+                        editingPlace === record.id ? (
+                          <label>
+                            Place
+                            <input
+                              autoFocus
+                              value={record.place}
+                              onChange={(event) => correctPlace(record.id, event.target.value)}
+                              onBlur={() => setEditingPlace(null)}
+                            />
+                          </label>
+                        ) : (
+                          <p className="place-line">
+                            <span>{record.place}</span>
+                            <button type="button" className="text-btn" onClick={() => setEditingPlace(record.id)}>Edit place</button>
+                          </p>
+                        )
+                      ) : null}
+                      <div className="card-actions">
+                        <button className={included ? "included-btn" : ""} onClick={() => includeRecord(record.id)}>{included ? "Included" : "Include"}</button>
+                        <button onClick={() => hideRecord(record.id)}>Hide</button>
+                      </div>
+                    </article>
+                  </div>
+                </div>
+              );
+            })}
+            {cancelledRecords.map((record) => (
+              <article className="card cancelled context" key={record.id} data-record={record.id}>
+                <div className="meta">Supporting context · {record.status}</div>
+                <h3>{labelFor(record)}</h3>
+                <p className="note">{evidenceNote(record)}</p>
+              </article>
+            ))}
+          </div>
+          {hiddenRecords.length ? (
+            <div className="hidden-list">
+              <h3>Hidden from this day</h3>
+              {hiddenRecords.map((record) => (
+                <div className="hidden-row" key={record.id}>
+                  <span>{labelFor(record)}</span>
+                  <button onClick={() => showRecord(record.id)}>Show</button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {places.length ? (
+            <div className="places">
+              <h3>Places on this day</h3>
+              <p className="quiet-meta">
+                {mapConsent
+                  ? "External map tiles would send coordinates. Consent is recorded, and tiles stay off until a map provider is configured."
+                  : "Coordinates stay on this device. No map tiles are loaded."}
+              </p>
+              {places.map((place) => (
+                <div className="place-row" key={place}>
+                  <span>{place}</span>
+                  <span className="quiet-meta">
+                    {day.dayRecords.filter((record) => record.place === place).length} records
+                  </span>
+                </div>
+              ))}
+              <div className="card-actions">
+                <button onClick={() => setMapConsent(false)}>Local map only</button>
+                <button onClick={() => setMapConsent(true)}>Allow external map tiles</button>
+              </div>
+            </div>
+          ) : null}
         </section>
 
         <section className="pane write-pane editor" data-pane="write" hidden={mobilePane !== "write"}>
-          <div className="chips">
+          <div className="pane-head">
+            <h2>Write</h2>
+            <span className="quiet-meta">Cloud transcription stays off</span>
+          </div>
+          <div className="write-actions">
             <button onClick={() => void startMic()}>Record</button>
+            <button onClick={() => audioRef.current?.click()}>Upload audio</button>
             <button onClick={applyCleanup}>Clean filler</button>
             <button onClick={() => setDraft((current) => ({ ...current, body: current.originalDictation || current.body }))}>Show original</button>
           </div>
-          <p className="meta" data-testid="mic-state">{micState}</p>
-          <label className="stack">
-            Entry date
-            <input type="date" value={draft.entryDate} onChange={(event) => setDraft((current) => ({ ...current, entryDate: event.target.value }))} />
-          </label>
-          <label className="stack">
-            Outline
-            <textarea value={draft.outline} onChange={(event) => setDraft((current) => ({ ...current, outline: event.target.value }))} />
-          </label>
-          <label className="stack">
+          <input
+            ref={audioRef}
+            type="file"
+            accept="audio/*"
+            hidden
+            onChange={(event) => event.target.files && void onFiles(event.target.files)}
+          />
+          <p className="mic-state" data-testid="mic-state">{micNote}</p>
+          <label className="editor-block primary-write">
             What happened
             <textarea
               data-testid="editor"
@@ -612,35 +751,53 @@ export function JournalApp() {
               placeholder="Dictate, paste, or type. First person stays yours."
             />
           </label>
+          <p className="drop-hint">Paste dictated text into the entry. Filler cleanup stays on this device.</p>
+          <label className="editor-block">
+            Entry date
+            <input type="date" value={draft.entryDate} onChange={(event) => setDraft((current) => ({ ...current, entryDate: event.target.value }))} />
+          </label>
+          <label className="outline editor-block">
+            Outline
+            <textarea value={draft.outline} onChange={(event) => setDraft((current) => ({ ...current, outline: event.target.value }))} />
+          </label>
           {draft.originalDictation && draft.cleanedDictation ? (
             <div className="compare">
               <div className="card"><strong>Original</strong><p>{draft.originalDictation}</p></div>
               <div className="card"><strong>Cleaned</strong><p>{draft.cleanedDictation}</p></div>
             </div>
           ) : null}
-          <details>
+          <details className="details-quiet">
             <summary>Optional reflection questions (kept out of export)</summary>
             <ul>{REFLECTION_PROMPTS.map((prompt) => <li key={prompt}>{prompt}</li>)}</ul>
           </details>
-          <div className="chips">
-            <button onClick={() => { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ date, timeZone, draft })); }}>Save draft</button>
+          <div className="draft-actions">
+            <button onClick={() => { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ date, timeZone, draft })); setNotice("Session draft saved in this browser."); }}>Save draft</button>
             <button onClick={() => void saveCloud()}>Save cloud draft</button>
             <button onClick={() => void resumeCloud()}>Resume cloud draft</button>
             <button onClick={() => void deleteCloud()}>Delete draft</button>
-            <button onClick={() => { setStorage("session"); setDraft((current) => ({ ...current, storage: "session" })); }}>Session only</button>
+            <button onClick={() => { setStorage("session"); setDraft((current) => ({ ...current, storage: "session" })); setNotice("Using a session-only draft."); }}>Session only</button>
           </div>
           <div className="export-panel">
             <strong>Export selected</strong>
-            <p className="meta">Only included items leave the app. Coordinates and source IDs stay out by default. Storage: {storage}.</p>
-            <div className="chips">
+            <p className="quiet-meta">Only included items leave the app. Coordinates and source IDs stay out. {draft.selectedIds.length} selected.</p>
+            <div className="export-actions">
               <button onClick={() => exportSelected("text")}>Preview text</button>
-              <button onClick={() => exportSelected("markdown")}>Preview Markdown</button>
+              <button className="primary" onClick={() => exportSelected("markdown")}>Preview Markdown</button>
               <button onClick={() => navigator.clipboard.writeText(exportSelected("markdown"))}>Copy</button>
               <button onClick={() => download(exportSelected("markdown"), `${date}.md`)}>Download Markdown</button>
             </div>
             {exportText ? <pre data-testid="export-preview">{exportText}</pre> : null}
           </div>
+          <details className="details-quiet">
+            <summary>Privacy and Day One</summary>
+            <p>{DAYONE_EXPORT_STATUS.reason}</p>
+          </details>
         </section>
+      </div>
+
+      <div className="mobile-switch">
+        <button className={mobilePane === "timeline" ? "primary" : ""} onClick={() => { setMobilePane("timeline"); window.scrollTo(0, 0); }}>Timeline</button>
+        <button className={mobilePane === "write" ? "primary" : ""} onClick={() => { setMobilePane("write"); window.scrollTo(0, 0); }}>Write</button>
       </div>
     </div>
   );
@@ -648,7 +805,24 @@ export function JournalApp() {
 
 function labelFor(record?: JournalRecord): string {
   if (!record) return "Item";
+  if (record.type === "voice") return record.title || "Voice note";
   return record.title || record.caption || record.text || record.place || record.mediaName || record.id;
+}
+
+function shortLabel(record?: JournalRecord): string {
+  if (!record) return "Item";
+  if (record.type === "voice") return "Voice note";
+  return record.title || record.caption || record.place || record.mediaName || typeLabel(record);
+}
+
+function typeLabel(record: JournalRecord): string {
+  if (record.type === "calendar") return record.cancelled ? "Cancelled plan" : "Plan";
+  if (record.type === "visit") return "Visit";
+  if (record.type === "photo") return "Photo";
+  if (record.type === "voice") return "Voice";
+  if (record.type === "task") return record.status === "completed" ? "Completed task" : "Planned task";
+  if (record.type === "audio") return "Audio";
+  return "Note";
 }
 
 async function readPhoto(file: File) {
