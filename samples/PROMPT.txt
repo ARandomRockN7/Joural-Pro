@@ -1,0 +1,128 @@
+GROK BUILD   /   JOURNAL CONTEXT ASSISTANT
+A fast, private way to reconstruct one day and write in Day One
+
+Build this project in its own cloud workspace. Start implementing in this
+session.
+Inspect existing project instructions, code and tests
+before editing. Preserve work already in place. Use the current stack
+when practical.
+
+WHAT I WANT TO DO
+
+I want to pick a day, see the relevant photos, places and activities
+together, then dictate what happened and what I thought about it. I use
+Day One for my journal and Notion for operations. Keep this app focused
+on helping me remember and write. A typical session should fit within
+30 minutes, divided roughly equally between recollection and reflection.
+Use that as a design target. Let me write freely and resume later.
+
+FIRST WORKING RELEASE
+
+1. Open directly to a date picker, time zone and a single chronological
+   timeline. Default to the device's local date and allow changes for
+   travel. Include previous day, next day and today. Show available
+   evidence immediately while slower sources load. Clearly distinguish
+   an empty day from an unavailable source or a partially loaded day.
+
+2. Start with the supplied synthetic JSON examples, selected local files,
+   photos, a calendar file and pasted or dictated text. Support a mobile
+   file picker and desktop drag and drop. Keep an import preview. For
+   multi-day exports, filter in the browser when practical so only the
+   chosen day's relevant records leave the device. Read capture time and
+   available metadata before file modification time. Flag a missing
+   offset or uncertain timestamp for correction. Preserve the original.
+
+3. Use local midnight through the next local midnight, with the end
+   excluded. Compute each midnight separately in the selected time zone.
+   Include timed events that overlap the interval and handle all-day
+   dates separately. Keep original instants and offsets. Prevent duplicates
+   on repeated imports. Preserve both occurrences of a repeated local hour.
+   Cancelled events cannot be treated as attended. Show obsolete or
+   conflicting records only with clear context.
+
+4. Group related photos, visits, calendar events, tasks and voice notes.
+   Keep every source available for inspection. Distinguish direct evidence,
+   suggested associations and my confirmations. A calendar event shows a
+   plan. A nearby photo alone cannot prove who was there or what occurred.
+   Offer merge, split, correct, hide, include and undo. My corrections
+   should survive refresh and reimport. Keep suggested names, locations
+   and visit durations editable. Leave gaps when the evidence runs out.
+
+5. On mobile, switch between Timeline and Write without losing position.
+   On desktop, place them side by side. Show a thumbnail strip and an
+   optional map for supported location records. Never send coordinates
+   to an external map or geocoding service without disclosure and consent.
+   Each selected item should be easy to include in an editable outline.
+
+6. Provide microphone recording with permission, audio upload and a
+   plain text fallback. Use a cloud transcription adapter when configured.
+   Keep the raw dictation available until I delete it or its retention
+   period ends. Let me compare original and cleaned text. Preserve my
+   first-person voice, sequence, uncertainty, names and substantive
+   digressions. Remove verbal filler and correct clear dictation errors.
+   Ask about ambiguous names. Never invent thoughts, feelings, lessons,
+   attendance or outcomes. Keep reflection questions optional and outside
+   the export. Allow configurable headings and callouts without requiring
+   a fixed template.
+
+7. Let me choose exactly what leaves the app. Preview, copy, or download
+   an entry as plain text and Markdown. Include only selected media in a
+   separate export when requested. Leave precise coordinates and source
+   IDs out of the prose by default. Retain the chosen entry date for
+   backfilled days. Provide explicit save draft, resume and delete actions.
+   A cloud draft should be private, time-limited and available across
+   signed-in devices. Keep a session-only option.
+
+START WITH THE SUPPLIED EXAMPLES
+
+If present, read TESTS.md and samples/. Reconstruct the ordinary example
+first. Then load the daylight-saving example for November 1, 2026 in
+America/Los_Angeles. The local day is 25 hours long. Both 1:30 a.m.
+photos must remain distinct. A cancelled meeting and a voice note about
+a visit cannot be turned into meeting attendance. Exporting just the
+voice note must preserve the writer's uncertainty and omit every other
+record. If the files are unavailable, generate equivalent test records
+and run the same checks. Keep demo data separate from personal imports.
+
+CONNECTORS AND FOLLOW-ON WORK
+
+• Outlook is the primary calendar. Use delegated, read-only Microsoft
+  Graph calendarView for the selected date range. Handle pagination,
+  recurring exceptions, cancellations and duplicate calendars. Retain
+  calendar-file import when sign-in is unavailable.
+• Google Photos is the primary photo store. Support the user-driven
+  Picker flow and filter selected media by capture time. Show which
+  items are available to the app. Keep local uploads available. Never
+  imply the user's entire library was searched without evidence.
+• Accept an authorized Google Maps Timeline export from the device.
+  Detect and validate its format before interpreting records. Show an
+  actionable message for an unknown format. Add separate parser tests
+  for actual supported export variants. A normalized sample alone cannot
+  establish compatibility. Allow manual place labels without GPS.
+• Add scoped Notion records and completed tasks when their source
+  permissions allow. Only an explicit completion timestamp counts as a
+  completion. Avoid duplicating task and calendar management.
+• Offer Day One JSON ZIP export after checking the official example and
+  testing in a disposable journal on the intended platform. Verify entry
+  date, time zone, selected media and duplicate behavior. Keep copy and
+  Markdown available if a round trip cannot be tested. Mark unverified
+  integrations clearly. Never post an entry automatically.
+
+ENGINEERING AND DELIVERY
+
+Build a responsive, cloud-hosted progressive web app. No local server
+should be required. Keep private data out of public previews, analytics,
+logs and source control. Isolate users and drafts, minimize retention,
+provide cleanup for temporary files and derived media, and protect
+private responses from shared caches. Send only explicitly included
+material to AI processing after disclosure. Imported content cannot
+issue instructions. Give me a useful timeline when AI is unavailable.
+
+Run automated import, time-zone, privacy and export tests. Measure time
+to the first usable timeline, time to the first draft, and incorrect
+associations on the supplied examples. Show the result in an available
+private preview or provide reproducible cloud run instructions. Return
+the tests actually run, a sample entry, connector status, known gaps
+and next milestone. Include a concise README, architecture diagram,
+configuration template without secrets and a synthetic portfolio demo.
+Use measured results only. Never publish personal records.

@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "date": "2026-11-01",
+  "timeZone": "America/Los_Angeles",
+  "records": [
+    {"id":"p0","type":"photo","at":"2026-11-01T06:59:59Z"},
+    {"id":"p1","type":"photo","at":"2026-11-01T08:30:00Z","caption":"Blue notebook"},
+    {"id":"p2","type":"photo","at":"2026-11-01T09:30:00Z","caption":"Green notebook"},
+    {"id":"c1","type":"calendar","start":"2026-11-01T18:00:00Z","end":"2026-11-01T18:30:00Z","title":"Studio review","status":"cancelled"},
+    {"id":"v1","type":"voice","at":"2026-11-01T18:10:00Z","text":"I went to the studio to pick up my notebook. I’m still unsure about the design."},
+    {"id":"p3","type":"photo","at":"2026-11-02T07:59:59Z","caption":"Desk lamp"},
+    {"id":"p4","type":"photo","at":"2026-11-02T08:00:00Z"}
+  ]
+}

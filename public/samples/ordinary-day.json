@@ -1,0 +1,14 @@
+{
+  "synthetic": true,
+  "date": "2026-06-18",
+  "timeZone": "America/Los_Angeles",
+  "records": [
+    {"id":"cal-1","type":"calendar","start":"2026-06-18T16:00:00Z","end":"2026-06-18T16:30:00Z","title":"Review cover sketches","status":"scheduled","place":"Paper Studio"},
+    {"id":"visit-1","type":"visit","start":"2026-06-18T15:57:00Z","end":"2026-06-18T16:38:00Z","place":"Paper Studio","accuracy":"approximate"},
+    {"id":"photo-1","type":"photo","at":"2026-06-18T16:12:00Z","caption":"Two pencil sketches","place":"Paper Studio"},
+    {"id":"voice-1","type":"voice","at":"2026-06-18T16:44:00Z","text":"I, um, looked at both sketches. I liked the quieter one. I still want to see it printed."},
+    {"id":"task-1","type":"task","at":"2026-06-18T21:00:00Z","title":"Send a print request","status":"planned"},
+    {"id":"task-2","type":"task","at":"2026-06-19T01:05:00Z","completedAt":"2026-06-19T01:05:00Z","title":"File the sketch scans","status":"completed"},
+    {"id":"photo-2","type":"photo","at":"2026-06-19T07:00:00Z","caption":"Next day's sample"}
+  ]
+}
