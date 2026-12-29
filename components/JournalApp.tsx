@@ -447,8 +447,14 @@ export function JournalApp() {
         selected.add(record.id);
         outline = `${outline}${outline ? "\n" : ""}- ${shortLabel(record)}`;
       }
+      const confirmed = new Set(current.confirmedAssociationIds);
+      for (const association of day.associations) {
+        const visibleIds = association.recordIds.filter((id) => current.records.some((record) => record.id === id && !record.hidden));
+        if (visibleIds.length >= 2 && visibleIds.every((id) => selected.has(id))) confirmed.add(association.id);
+      }
       return {
         ...current,
+        confirmedAssociationIds: [...confirmed],
         selectedIds: [...selected],
         outline,
       };
@@ -881,15 +887,31 @@ export function JournalApp() {
               ) : null}
             </div>
           ) : null}
-          {day.associations.map((association) => (
-            <article className={`assoc compact${association.kind === "confirmed" ? " confirmed" : ""}`} key={association.id} data-association={association.id}>
+          {hiddenRecords.length ? (
+            <div className="hidden-list compact">
+              <h3>Hidden from this day</h3>
+              {hiddenRecords.map((record) => (
+                <div className="hidden-row" key={record.id}>
+                  <span>{displayTitle(record)}</span>
+                  <button onClick={() => showRecord(record.id)}>Show</button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {day.associations.map((association) => {
+            const visibleIds = association.recordIds.filter((id) => day.dayRecords.some((record) => record.id === id && !record.hidden));
+            if (visibleIds.length < 2) return null;
+            const allIncluded = visibleIds.every((id) => draft.selectedIds.includes(id));
+            const grouped = association.kind === "confirmed" || allIncluded;
+            return (
+            <article className={`assoc compact${grouped ? " confirmed" : ""}`} key={association.id} data-association={association.id}>
               <div className="assoc-head">
-                <strong>{association.kind === "confirmed" ? "Grouped" : "Nearby"}</strong>
+                <strong>{grouped ? "Grouped" : "Nearby"}</strong>
                 <div className="assoc-actions">
-                  {association.kind !== "confirmed" ? (
-                    <button className="primary" onClick={() => includeAssociation(association.id, association.recordIds)}>Confirm</button>
-                  ) : association.recordIds.some((id) => !draft.selectedIds.includes(id)) ? (
-                    <button className="primary" onClick={() => includeAssociation(association.id, association.recordIds)}>Include grouped</button>
+                  {!grouped ? (
+                    <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Confirm</button>
+                  ) : visibleIds.some((id) => !draft.selectedIds.includes(id)) ? (
+                    <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Include grouped</button>
                   ) : null}
                   <button onClick={() => rejectAssociation(association.id)} aria-label="Reject association">
                     <span className="nav-full">Reject association</span>
@@ -898,12 +920,13 @@ export function JournalApp() {
                 </div>
               </div>
               <div className="assoc-items">
-                {association.recordIds.map((id) => (
+                {visibleIds.map((id) => (
                   <span className="assoc-chip" key={id}>{shortLabel(day.dayRecords.find((record) => record.id === id))}</span>
                 ))}
               </div>
             </article>
-          ))}
+            );
+          })}
           {worldOpen ? (
             <div className="world-events" data-testid="world-events">
               <h3>World events</h3>
@@ -1043,17 +1066,6 @@ export function JournalApp() {
               </article>
             ))}
           </div>
-          {hiddenRecords.length ? (
-            <div className="hidden-list">
-              <h3>Hidden from this day</h3>
-              {hiddenRecords.map((record) => (
-                <div className="hidden-row" key={record.id}>
-                  <span>{displayTitle(record)}</span>
-                  <button onClick={() => showRecord(record.id)}>Show</button>
-                </div>
-              ))}
-            </div>
-          ) : null}
           {places.length ? (
             <details className="details-quiet places-extra">
               <summary>Map and place counts</summary>

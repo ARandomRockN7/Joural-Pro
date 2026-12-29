@@ -311,6 +311,10 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   padding: 0.7rem 0.85rem;
   margin: 0.4rem 0 0.85rem;
 }
+.hidden-list.compact {
+  margin: 0 0 0.4rem;
+  padding: 0.4rem 0.6rem;
+}
 .places h3, .hidden-list h3, .world-events h3 { margin: 0 0 0.35rem; font-size: 0.92rem; }
 .world-events ul { margin: 0.4rem 0 0.35rem 1.1rem; padding: 0; }
 .world-events li { margin: 0.28rem 0; font-size: 0.86rem; line-height: 1.35; }
