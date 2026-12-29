@@ -90,6 +90,7 @@ export function JournalApp() {
   const [worldExpanded, setWorldExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const unnamedCopyArmed = useRef(false);
+  const unnamedDownloadArmed = useRef(false);
   const unnamedCopyKey = useRef("");
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
@@ -563,9 +564,11 @@ export function JournalApp() {
     if (unnamedCopyKey.current !== unnamedKey) {
       unnamedCopyKey.current = unnamedKey;
       unnamedCopyArmed.current = false;
+      unnamedDownloadArmed.current = false;
     }
-    if (!unnamedIncluded.length || unnamedCopyArmed.current) return false;
-    unnamedCopyArmed.current = true;
+    const armed = kind === "copy" ? unnamedCopyArmed : unnamedDownloadArmed;
+    if (!unnamedIncluded.length || armed.current) return false;
+    armed.current = true;
     setCopied(false);
     focusUnnamedVisit();
     const verb = kind === "copy" ? "copy" : "download";
