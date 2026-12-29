@@ -686,6 +686,21 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .pane-handoff { flex-wrap: wrap; }
   .pane-handoff .quiet-meta { display: none; }
   .pane-handoff button { padding: 0.34rem 0.55rem; font-size: 0.78rem; }
+  .timeline-pane .pane-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+  }
+  .timeline-pane .pane-tools { display: contents; }
+  .timeline-pane .world-toggle { justify-self: end; }
+  .timeline-pane .pane-handoff {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.4rem;
+  }
+  .timeline-pane .pane-handoff button { width: 100%; }
   .card-scan { grid-template-columns: minmax(0, 1fr) auto; }
   .card-scan .card-time { grid-column: 1; grid-row: 1; }
   .card-scan .card-main { grid-column: 1; grid-row: 2; }
