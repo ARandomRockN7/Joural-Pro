@@ -553,27 +553,32 @@ export function JournalApp() {
     return text;
   }
 
-  async function copyHandoff() {
-    if (!selectedRecords.length && !draft.body.trim()) {
-      setNotice("Include items from the day, then copy.");
-      return;
-    }
+  function guardUnnamedHandoff(kind: "copy" | "download") {
     const unnamedKey = unnamedIncluded.map((record) => record.id).join("|");
     if (unnamedCopyKey.current !== unnamedKey) {
       unnamedCopyKey.current = unnamedKey;
       unnamedCopyArmed.current = false;
     }
-    if (unnamedIncluded.length && !unnamedCopyArmed.current) {
-      unnamedCopyArmed.current = true;
-      setCopied(false);
-      focusUnnamedVisit();
-      setNotice(
-        unnamedIncluded.length === 1
-          ? "Name the unnamed visit, then copy. Copy again to keep Unnamed visit."
-          : "Name the unnamed visits, then copy. Copy again to keep Unnamed visit.",
-      );
+    if (!unnamedIncluded.length || unnamedCopyArmed.current) return false;
+    unnamedCopyArmed.current = true;
+    setCopied(false);
+    focusUnnamedVisit();
+    const verb = kind === "copy" ? "copy" : "download";
+    const again = kind === "copy" ? "Copy" : "Download";
+    setNotice(
+      unnamedIncluded.length === 1
+        ? `Name the unnamed visit, then ${verb}. ${again} again to keep Unnamed visit.`
+        : `Name the unnamed visits, then ${verb}. ${again} again to keep Unnamed visit.`,
+    );
+    return true;
+  }
+
+  async function copyHandoff() {
+    if (!selectedRecords.length && !draft.body.trim()) {
+      setNotice("Include items from the day, then copy.");
       return;
     }
+    if (guardUnnamedHandoff("copy")) return;
     const text = exportSelected("markdown");
     try {
       await navigator.clipboard.writeText(text);
@@ -1158,7 +1163,19 @@ export function JournalApp() {
             </div>
             <div className="export-actions">
               <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy"}</button>
-              <button onClick={() => download(exportSelected("markdown"), `${date}.md`)}>Download Markdown</button>
+              <button
+                onClick={() => {
+                  if (!selectedRecords.length && !draft.body.trim()) {
+                    setNotice("Include items from the day, then copy.");
+                    return;
+                  }
+                  if (guardUnnamedHandoff("download")) return;
+                  download(exportSelected("markdown"), `${date}.md`);
+                  setNotice("Downloaded selected notes for Day One.");
+                }}
+              >
+                Download Markdown
+              </button>
             </div>
             <details className="details-quiet">
               <summary>Preview handoff</summary>
