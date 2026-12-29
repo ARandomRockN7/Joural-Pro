@@ -78,6 +78,7 @@ export function JournalApp() {
   const [viewer, setViewer] = useState("Checking sign-in…");
   const [storage, setStorage] = useState<"session" | "cloud">("session");
   const [exportText, setExportText] = useState("");
+  const [handoffPreviewOpen, setHandoffPreviewOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [editingPlace, setEditingPlace] = useState<string | null>(null);
   const [editingChip, setEditingChip] = useState<string | null>(null);
@@ -563,6 +564,7 @@ export function JournalApp() {
       },
     );
     setExportText(text);
+    setHandoffPreviewOpen(true);
     return text;
   }
 
@@ -693,6 +695,7 @@ export function JournalApp() {
     setDraft(emptyDraft(date, timeZone, "session"));
     setStorage("session");
     setExportText("");
+    setHandoffPreviewOpen(false);
     setNotice("Draft deleted. Original imported files were left unchanged.");
   }
 
@@ -1284,14 +1287,18 @@ export function JournalApp() {
                 Download Markdown
               </button>
             </div>
-            <details className="details-quiet">
+            <details
+              className="details-quiet"
+              open={handoffPreviewOpen}
+              onToggle={(event) => setHandoffPreviewOpen(event.currentTarget.open)}
+            >
               <summary>Preview handoff</summary>
               <div className="export-actions">
                 <button onClick={() => exportSelected("markdown")}>Preview Markdown</button>
                 <button onClick={() => exportSelected("text")}>Preview text</button>
               </div>
+              {exportText ? <pre data-testid="export-preview">{exportText}</pre> : null}
             </details>
-            {exportText ? <pre data-testid="export-preview">{exportText}</pre> : null}
           </div>
           {hiddenRecords.length ? (
             <div className="hidden-list compact write-hidden">
