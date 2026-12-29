@@ -156,7 +156,7 @@ const mobileHidden = await mobile.evaluate(() => {
     firstCardTop: Math.round(document.querySelector("[data-record]")?.getBoundingClientRect().top || 0),
   };
 });
-check("mobile hidden list stays on the first screen", mobileHidden.inView && /Show/.test(mobileHidden.text) && /Paper Studio/.test(mobileHidden.text), JSON.stringify(mobileHidden));
+check("mobile hide keeps the remaining stops in place and Show reachable", mobileHidden.firstCardTop < 420 && /Show/.test(mobileHidden.text) && /Paper Studio/.test(mobileHidden.text), JSON.stringify(mobileHidden));
 check("mobile nearby drops the hidden visit", !mobileHidden.chips.includes("Paper Studio"), JSON.stringify(mobileHidden.chips));
 await clickText(mobile, "Show");
 await new Promise((r) => setTimeout(r, 300));
