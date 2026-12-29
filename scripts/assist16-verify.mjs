@@ -75,7 +75,7 @@ await loadIncludedDay(mobile);
 const mobileIncluded = await handoffButtons(mobile);
 check(
   "mobile Timeline shows Download Markdown beside Copy for Day One",
-  mobileIncluded.copy && mobileIncluded.download && (mobileIncluded.downloadHeight ?? 99) < 44 && !mobileIncluded.overflowX,
+  mobileIncluded.copy && mobileIncluded.download && (mobileIncluded.downloadHeight ?? 0) >= 44 && !mobileIncluded.overflowX,
   JSON.stringify(mobileIncluded),
 );
 await shot(mobile, "mobile-timeline-included");

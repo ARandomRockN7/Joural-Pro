@@ -61,7 +61,7 @@ await clickText(desktop, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 await shot(desktop, "desktop-timeline-included");
 const desktopCopy = await copyButton(desktop);
-check("desktop handoff button says Copy for Day One", desktopCopy.text === "Copy for Day One" && (desktopCopy.height ?? 99) < 44, JSON.stringify(desktopCopy));
+check("desktop handoff button says Copy for Day One", desktopCopy.text === "Copy for Day One" && (desktopCopy.height ?? 0) >= 44, JSON.stringify(desktopCopy));
 await clickText(desktop, "Copy for Day One");
 await new Promise((r) => setTimeout(r, 280));
 await desktop.keyboard.type("Neighborhood studio", { delay: 4 });
@@ -116,7 +116,7 @@ const mobileWrite = await mobile.evaluate(() => {
 });
 check(
   "mobile write notice matches the Copy for Day One button",
-  /Visit named/.test(mobileWrite.notice) && mobileWrite.copy === "Copy for Day One" && (mobileWrite.height ?? 99) < 44 && !mobileWrite.overflowX,
+  /Visit named/.test(mobileWrite.notice) && mobileWrite.copy === "Copy for Day One" && (mobileWrite.height ?? 0) >= 44 && !mobileWrite.overflowX,
   JSON.stringify(mobileWrite),
 );
 await mobile.focus("[data-testid=editor]");

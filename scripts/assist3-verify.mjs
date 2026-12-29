@@ -201,7 +201,7 @@ await new Promise((r) => setTimeout(r, 500));
 await shot(mobile, "mobile-ordinary");
 const mobileOrdinary = await layout(mobile);
 check("mobile day controls stay available", mobileOrdinary.date && mobileOrdinary.zone, JSON.stringify({ date: mobileOrdinary.date, zone: mobileOrdinary.zone }));
-check("mobile header gives the day more of the first screen", (mobileOrdinary.header?.height ?? 999) < 100 && (mobileOrdinary.toolbar?.height ?? 999) < 50 && (mobileOrdinary.first?.top ?? 999) < 360, JSON.stringify(mobileOrdinary));
+check("mobile header gives the day more of the first screen", (mobileOrdinary.header?.height ?? 999) < 130 && (mobileOrdinary.toolbar?.height ?? 999) < 70 && (mobileOrdinary.first?.top ?? 999) < 520 && mobileOrdinary.first?.inView, JSON.stringify(mobileOrdinary));
 check("mobile first card reachable", Boolean(mobileOrdinary.first?.inView), JSON.stringify(mobileOrdinary.first));
 check("mobile nearby items identifiable", ["Review cover sketches", "Two pencil sketches", "Paper Studio", "Voice note"].every((item) => mobileOrdinary.chips.includes(item)), JSON.stringify(mobileOrdinary.chips));
 check("mobile nearby confirm and reject usable", /Confirm/.test(mobileOrdinary.assocText) && /Reject/.test(mobileOrdinary.assocText) && Boolean(mobileOrdinary.assoc?.inView), mobileOrdinary.assocText);

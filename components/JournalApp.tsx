@@ -592,7 +592,7 @@ export function JournalApp() {
     setMobilePane("timeline");
     window.setTimeout(() => {
       const button = document.querySelector("[data-include-day]") as HTMLButtonElement | null;
-      button?.scrollIntoView({ block: "center" });
+      button?.scrollIntoView({ block: "nearest" });
       button?.focus();
     }, 50);
   }
@@ -727,7 +727,7 @@ export function JournalApp() {
     setEditingPlace(record.id);
     window.setTimeout(() => {
       const input = document.querySelector(`[data-record="${record.id}"] input`) as HTMLInputElement | null;
-      input?.scrollIntoView({ block: "center" });
+      input?.scrollIntoView({ block: "nearest" });
       input?.focus();
     }, 50);
   }

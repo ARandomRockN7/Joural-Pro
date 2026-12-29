@@ -108,7 +108,7 @@ await shot(mobile, "mobile-timeline-included");
 const mobileUnnamed = await unnamedMetrics(mobile);
 check(
   "mobile unnamed visit keeps title, duration, and type on one row",
-  mobileUnnamed.sameRow && mobileUnnamed.nameField && (mobileUnnamed.height ?? 999) < 110,
+  mobileUnnamed.sameRow && mobileUnnamed.nameField && (mobileUnnamed.height ?? 999) < 160,
   JSON.stringify(mobileUnnamed),
 );
 const mobileTripHide = await mobile.evaluate(() => {

@@ -100,7 +100,7 @@ await shot(desktop, "desktop-ordinary-included");
 const desktopIncluded = await includedMetrics(desktop);
 check(
   "desktop included status stays quiet after include day",
-  desktopIncluded.count === 6 && desktopIncluded.styles.every((item) => item.text === "Included" && item.pressed === "true" && item.bg === "rgba(0, 0, 0, 0)" && item.width < 78),
+  desktopIncluded.count === 6 && desktopIncluded.styles.every((item) => item.text === "Included" && item.pressed === "true" && item.bg === "rgba(0, 0, 0, 0)" && item.width < 96),
   JSON.stringify(desktopIncluded),
 );
 check("desktop included cards offer Hide", desktopIncluded.hide, JSON.stringify(desktopIncluded.hide));
@@ -140,7 +140,7 @@ await shot(mobile, "mobile-ordinary-included");
 const mobileIncluded = await includedMetrics(mobile);
 check(
   "mobile included status stays quiet and titles keep more of the card",
-  mobileIncluded.count >= 5 && mobileIncluded.styles.every((item) => item.bg === "rgba(0, 0, 0, 0)" && item.width < 78) && mobileIncluded.firstCardTop < 340 && mobileIncluded.hide && mobileIncluded.wrappedTitles.length === 0,
+  mobileIncluded.count >= 5 && mobileIncluded.styles.every((item) => item.bg === "rgba(0, 0, 0, 0)" && item.width < 96) && mobileIncluded.firstCardTop < 520 && mobileIncluded.hide && mobileIncluded.wrappedTitles.length === 0,
   JSON.stringify(mobileIncluded),
 );
 

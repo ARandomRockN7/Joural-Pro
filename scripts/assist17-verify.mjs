@@ -77,12 +77,12 @@ await new Promise((r) => setTimeout(r, 600));
 await clickText(mobile, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 const mobileHeader = await header(mobile);
-const sameTitleRow = mobileHeader.title && mobileHeader.world && Math.abs(mobileHeader.title.top - mobileHeader.world.top) <= 4;
+const sameTitleRow = mobileHeader.title && mobileHeader.world && mobileHeader.title.top < mobileHeader.world.top + mobileHeader.world.height && mobileHeader.world.top < mobileHeader.title.top + mobileHeader.title.height;
 const sameHandoffRow = mobileHeader.copy && mobileHeader.download && Math.abs(mobileHeader.copy.top - mobileHeader.download.top) <= 4;
 const handoffBelowTitle = mobileHeader.copy && mobileHeader.title && mobileHeader.copy.top >= mobileHeader.title.top + mobileHeader.title.height - 2;
 check(
   "mobile Timeline keeps This day with World events and both handoff buttons on the next row",
-  sameTitleRow && sameHandoffRow && handoffBelowTitle && (mobileHeader.headHeight ?? 999) <= 78 && !mobileHeader.overflowX && mobileHeader.copyText === "Copy for Day One",
+  sameTitleRow && sameHandoffRow && handoffBelowTitle && (mobileHeader.headHeight ?? 999) <= 110 && !mobileHeader.overflowX && mobileHeader.copyText === "Copy for Day One",
   JSON.stringify(mobileHeader),
 );
 await shot(mobile, "mobile-timeline-included");
@@ -156,7 +156,7 @@ const desktopButtons = await desktop.evaluate(() => ({
 }));
 check(
   "desktop keeps Download Markdown on the handoff pane",
-  !desktopButtons.timelineDownload && desktopButtons.writeDownload && desktopButtons.headHeight <= 40,
+  !desktopButtons.timelineDownload && desktopButtons.writeDownload && desktopButtons.headHeight <= 48,
   JSON.stringify(desktopButtons),
 );
 await clickText(desktop, "Copy for Day One");

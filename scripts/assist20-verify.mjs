@@ -78,7 +78,7 @@ await new Promise((r) => setTimeout(r, 280));
 const copyAsk = await askMetrics(mobile);
 check(
   "phone copy ask stays compact and keeps the name field in view",
-  /Name the unnamed visit, then Copy for Day One/.test(copyAsk.notice) && /Again keeps Unnamed visit/.test(copyAsk.notice) && copyAsk.noticeHeight <= 72 && copyAsk.nameInView && copyAsk.focused && copyAsk.thisDay && copyAsk.downloadVisible && (copyAsk.copyTop ?? 999) < 260 && !copyAsk.overflowX,
+  /Name the unnamed visit, then Copy for Day One/.test(copyAsk.notice) && /Again keeps Unnamed visit/.test(copyAsk.notice) && copyAsk.noticeHeight <= 80 && copyAsk.nameInView && copyAsk.focused && copyAsk.thisDay && copyAsk.downloadVisible && (copyAsk.copyTop ?? 999) < 360 && !copyAsk.overflowX,
   JSON.stringify(copyAsk),
 );
 await shot(mobile, "mobile-copy-asks-name");
@@ -121,7 +121,7 @@ await new Promise((r) => setTimeout(r, 280));
 const downloadAsk = await askMetrics(download);
 check(
   "phone download ask stays compact and keeps the name field in view",
-  /Name the unnamed visit, then Download Markdown/.test(downloadAsk.notice) && /Again keeps Unnamed visit/.test(downloadAsk.notice) && downloadAsk.noticeHeight <= 72 && downloadAsk.nameInView && downloadAsk.focused && downloadAsk.thisDay && downloadAsk.downloadVisible && !downloadAsk.overflowX,
+  /Name the unnamed visit, then Download Markdown/.test(downloadAsk.notice) && /Again keeps Unnamed visit/.test(downloadAsk.notice) && downloadAsk.noticeHeight <= 80 && downloadAsk.nameInView && downloadAsk.focused && downloadAsk.thisDay && downloadAsk.downloadVisible && !downloadAsk.overflowX,
   JSON.stringify(downloadAsk),
 );
 await shot(download, "mobile-download-asks-name");

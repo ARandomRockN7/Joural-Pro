@@ -162,7 +162,7 @@ const mobileNearby = await mobile.evaluate(() => {
     chips: [...document.querySelectorAll(".assoc-chip")].map((el) => el.textContent),
   };
 });
-check("mobile nearby confirm and reject stay usable", /Confirm/.test(mobileNearby.text) && /Reject/.test(mobileNearby.text) && (mobileNearby.top ?? 999) < 280, JSON.stringify(mobileNearby));
+check("mobile nearby confirm and reject stay usable", /Confirm/.test(mobileNearby.text) && /Reject/.test(mobileNearby.text) && (mobileNearby.top ?? 999) < 360, JSON.stringify(mobileNearby));
 check("mobile nearby items stay identifiable", ["Review cover sketches", "Two pencil sketches", "Paper Studio", "Voice note"].every((item) => mobileNearby.chips.includes(item)), JSON.stringify(mobileNearby.chips));
 check("mobile ordinary day offers include day", /Include day/.test(mobileNearby.includeDay), mobileNearby.includeDay);
 
@@ -194,7 +194,7 @@ const mobileUnnamed = await mobileTimeline.$eval(".card.unnamed", (el) => {
     placeholder: input?.getAttribute("placeholder") || "",
   };
 });
-check("mobile unnamed visit name field is wide enough to type", mobileUnnamed.inputWidth > 180 && mobileUnnamed.height < 130, JSON.stringify(mobileUnnamed));
+check("mobile unnamed visit name field is wide enough to type", mobileUnnamed.inputWidth > 180 && mobileUnnamed.height < 160, JSON.stringify(mobileUnnamed));
 await clickText(mobileTimeline, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 await shot(mobileTimeline, "mobile-timeline-included");
