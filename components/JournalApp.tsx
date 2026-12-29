@@ -1089,6 +1089,7 @@ export function JournalApp() {
                     <article className={`card compact${included ? " included" : ""}${unnamed ? " unnamed" : ""}`} data-record={record.id}>
                       <div className="card-scan">
                         <span className="card-time">{cardWhen(record, timeZone, showOffset)}</span>
+                        <span className="badge card-time-badge">{typeLabel(record)}</span>
                         <div className="card-main">
                           <div className="card-title-row">
                             {showPlace && !unnamed && (record.type === "visit" || record.type === "trip") ? (

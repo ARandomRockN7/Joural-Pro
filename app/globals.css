@@ -468,6 +468,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   align-items: start;
 }
 .card-main { min-width: 0; }
+.badge.card-time-badge { display: none; }
 .card-title-row {
   display: flex;
   justify-content: space-between;
@@ -788,10 +789,12 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
     gap: 8px;
   }
   .timeline-pane .pane-handoff button { width: 100%; }
-  .card-scan { grid-template-columns: minmax(0, 1fr) auto; }
+  .card-scan { grid-template-columns: minmax(0, 1fr) auto auto; }
   .card-scan .card-time { grid-column: 1; grid-row: 1; align-self: center; }
+  .badge.card-time-badge { display: inline-block; grid-column: 2; grid-row: 1; align-self: center; }
   .card-scan .card-main { grid-column: 1 / -1; grid-row: 2; }
-  .card.compact .card-actions { grid-column: 2; grid-row: 1; align-self: center; }
+  .card.compact .card-actions { grid-column: 3; grid-row: 1; align-self: center; }
+  .card-title-row .badge { display: none; }
   .assoc.compact { padding: 8px; }
   .assoc-head { flex-wrap: wrap; }
   .assoc.compact .assoc-actions button { padding: 8px; min-height: 44px; font-size: 0.875rem; }

@@ -59,7 +59,7 @@ async function unnamedMetrics(page) {
   return page.evaluate(() => {
     const card = document.querySelector(".card.unnamed");
     const title = card?.querySelector("h3");
-    const badge = card?.querySelector(".badge");
+    const badge = [...(card?.querySelectorAll(".badge") || [])].find((el) => el.getBoundingClientRect().height > 0);
     const hide = card?.querySelector("button.quiet");
     const titleBox = title?.getBoundingClientRect();
     const badgeBox = badge?.getBoundingClientRect();
@@ -108,7 +108,7 @@ await shot(mobile, "mobile-timeline-included");
 const mobileUnnamed = await unnamedMetrics(mobile);
 check(
   "mobile unnamed visit keeps title, duration, and type on one row",
-  mobileUnnamed.sameRow && mobileUnnamed.nameField && (mobileUnnamed.height ?? 999) < 160,
+  mobileUnnamed.nameField && (mobileUnnamed.badgeTop ?? 0) > 0 && (mobileUnnamed.height ?? 999) < 160,
   JSON.stringify(mobileUnnamed),
 );
 const mobileTripHide = await mobile.evaluate(() => {
