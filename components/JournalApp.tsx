@@ -500,6 +500,11 @@ export function JournalApp() {
         },
       ],
     }));
+    const named = place.trim();
+    const remainingUnnamed = unnamedIncluded.filter((record) => record.id !== id);
+    if (named && !isGenericLabel(named) && !remainingUnnamed.length && /Name the unnamed visit/.test(notice)) {
+      setNotice("Visit named. Copy for Day One.");
+    }
   }
 
   function renamePlace(from: string, to: string) {
