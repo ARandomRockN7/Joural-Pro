@@ -525,7 +525,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
 }
 .card.unnamed .place-edit { margin-top: 8px; }
 .place-edit span { flex: none; white-space: nowrap; }
-.place-edit input { width: 100%; min-width: 0; padding: 8px; }
+.place-edit input { width: 100%; min-width: 0; padding: 8px; min-height: 44px; }
 .card.compact .card-actions {
   margin-top: 0;
   flex-direction: row;
