@@ -518,7 +518,6 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
 .place-bar .place-chips { margin-bottom: 0; flex: 1; min-width: 0; }
 .day-include { margin: 0; flex: none; }
 .day-include button { padding: 8px 16px; min-height: 44px; font-size: 0.875rem; }
-.unnamed-prompt { margin-top: 8px; }
 .handoff-name { margin-top: 8px; }
 .place-edit {
   display: flex;

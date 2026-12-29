@@ -1272,11 +1272,6 @@ export function JournalApp() {
                 </>
               )}
               {draft.body.trim() ? <p className="quiet-meta">Scratch notes included.</p> : null}
-              {unnamedIncluded.length ? (
-                <button type="button" className="text-btn unnamed-prompt" onClick={focusUnnamedVisit}>
-                  {unnamedIncluded.length === 1 ? "Name unnamed visit" : `Name ${unnamedIncluded.length} unnamed visits`}
-                </button>
-              ) : null}
               {handoffNaming.map((record) => (
                 <label className="place-edit handoff-name" key={record.id}>
                   <span>Name this place</span>

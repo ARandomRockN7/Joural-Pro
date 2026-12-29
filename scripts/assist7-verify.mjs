@@ -129,9 +129,17 @@ check("mobile included timeline offers name unnamed visit", /Name unnamed visit/
 await clickText(mobile, "Write");
 await new Promise((r) => setTimeout(r, 250));
 await shot(mobile, "mobile-write-unnamed");
-const writePrompt = await mobile.evaluate(() => [...document.querySelectorAll("button")].some((b) => /Name unnamed visit/.test(b.textContent || "") && b.getBoundingClientRect().height > 0));
-check("mobile write pane still offers name unnamed visit", writePrompt, String(writePrompt));
-await clickText(mobile, "Name unnamed visit");
+const writePrompt = await mobile.evaluate(() => {
+  const field = document.querySelector("[data-handoff-name]");
+  const box = field?.getBoundingClientRect();
+  return {
+    field: Boolean(field),
+    height: box ? Math.round(box.height) : 0,
+    button: [...document.querySelectorAll("button")].some((b) => /Name unnamed visit/.test(b.textContent || "") && b.getBoundingClientRect().height > 0),
+  };
+});
+check("mobile write pane offers the unnamed visit name field", writePrompt.field && writePrompt.height >= 44 && !writePrompt.button, JSON.stringify(writePrompt));
+await mobile.focus("[data-handoff-name]");
 await new Promise((r) => setTimeout(r, 300));
 await shot(mobile, "mobile-unnamed-focused");
 const mobileFocused = await mobile.evaluate(() => ({
@@ -141,7 +149,7 @@ const mobileFocused = await mobile.evaluate(() => ({
   focusedName: document.activeElement?.getAttribute("data-handoff-name") || "",
   fieldHeight: Math.round(document.activeElement?.getBoundingClientRect().height || 0),
 }));
-check("mobile name prompt keeps the unnamed visit field on Write", mobileFocused.pane === "write" && mobileFocused.unnamed && Boolean(mobileFocused.focusedName) && mobileFocused.fieldHeight >= 44, JSON.stringify(mobileFocused));
+check("mobile name field stays on Write", mobileFocused.pane === "write" && mobileFocused.unnamed && Boolean(mobileFocused.focusedName) && mobileFocused.fieldHeight >= 44, JSON.stringify(mobileFocused));
 await mobile.keyboard.type("Corner cafe", { delay: 4 });
 await mobile.keyboard.press("Tab");
 await new Promise((r) => setTimeout(r, 250));
