@@ -368,6 +368,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   font-size: 0.875rem;
 }
 .handoff-included + .quiet-meta { margin: 8px 0 0; }
+.handoff-remaining { margin-top: 8px; min-height: 44px; }
 
 .thumbs {
   display: flex;

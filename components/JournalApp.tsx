@@ -97,6 +97,7 @@ export function JournalApp() {
   const remainingDownloadArmed = useRef(false);
   const remainingHandoffKey = useRef("");
   const [emptyHandoffAsk, setEmptyHandoffAsk] = useState<"copy" | "download">("copy");
+  const [remainingHandoffAsk, setRemainingHandoffAsk] = useState<"copy" | "download">("copy");
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
     events: WorldEvent[];
@@ -603,6 +604,7 @@ export function JournalApp() {
     if (armed.current) return false;
     armed.current = true;
     setCopied(false);
+    setRemainingHandoffAsk(kind);
     focusIncludeDay();
     const next = kind === "copy" ? "Copy for Day One" : "Download Markdown";
     const again = kind === "copy" ? "Again copies the included stops." : "Again downloads the included stops.";
@@ -611,9 +613,12 @@ export function JournalApp() {
   }
 
   function focusIncludeDay() {
-    setMobilePane("timeline");
+    const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
+    const stayOnWrite = phone && mobilePane === "write" && selectedCount > 0 && unselectedCount > 0;
+    if (!stayOnWrite) setMobilePane("timeline");
     window.setTimeout(() => {
-      const button = document.querySelector("[data-include-day]") as HTMLButtonElement | null;
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-include-day], [data-include-remaining]")];
+      const button = buttons.find((item) => item.getBoundingClientRect().height > 0) || buttons[0] || null;
       button?.scrollIntoView({ block: "nearest" });
       button?.focus();
     }, 50);
@@ -1243,7 +1248,12 @@ export function JournalApp() {
                     ))}
                   </ul>
                   {unselectedCount ? (
-                    <p className="quiet-meta">Include remaining, then {emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.</p>
+                    <>
+                      <p className="quiet-meta">Include remaining, then {remainingHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.</p>
+                      <button type="button" className="primary handoff-remaining" data-include-remaining onClick={includeDay}>
+                        Include remaining
+                      </button>
+                    </>
                   ) : null}
                 </>
               ) : (
