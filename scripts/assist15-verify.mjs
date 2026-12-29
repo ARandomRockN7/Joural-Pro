@@ -89,18 +89,16 @@ const mobileDownloadView = await mobileDownload.evaluate(() => ({
   focused: document.activeElement === document.querySelector(".card.unnamed input"),
 }));
 check(
-  "mobile download ask points to Copy for Day One and Write",
-  /Name the unnamed visit, then Copy for Day One/.test(mobileDownloadAsk) && /Open Write/.test(mobileDownloadAsk) && !/Downloaded selected notes/.test(mobileDownloadAsk),
+  "mobile download ask points to Download Markdown",
+  /Name the unnamed visit, then Download Markdown/.test(mobileDownloadAsk) && !/Downloaded selected notes/.test(mobileDownloadAsk),
   mobileDownloadAsk,
 );
 check(
-  "mobile download ask lands on Timeline with Copy for Day One visible",
-  mobileDownloadView.pane === "timeline" && mobileDownloadView.copy === "Copy for Day One" && !mobileDownloadView.downloadVisible && mobileDownloadView.focused && !mobileDownloadView.overflowX,
+  "mobile download ask lands on Timeline with Download Markdown visible",
+  mobileDownloadView.pane === "timeline" && mobileDownloadView.copy === "Copy for Day One" && mobileDownloadView.downloadVisible && mobileDownloadView.focused && !mobileDownloadView.overflowX,
   JSON.stringify(mobileDownloadView),
 );
 await shot(mobileDownload, "mobile-download-asks-name");
-await clickText(mobileDownload, "Write");
-await new Promise((r) => setTimeout(r, 200));
 await clickText(mobileDownload, "Download Markdown");
 await new Promise((r) => setTimeout(r, 280));
 const mobileSecondDownload = await notice(mobileDownload);

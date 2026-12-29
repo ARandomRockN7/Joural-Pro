@@ -681,9 +681,9 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .preview-row { grid-template-columns: auto 1fr; }
   .preview-row .quiet-meta { grid-column: 2; }
   .primary-write textarea { min-height: 120px; }
-  .pane-head { align-items: center; flex-wrap: nowrap; }
-  .pane-tools { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
-  .pane-handoff { flex-wrap: nowrap; }
+  .pane-head { align-items: center; flex-wrap: wrap; }
+  .pane-tools { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+  .pane-handoff { flex-wrap: wrap; }
   .pane-handoff .quiet-meta { display: none; }
   .pane-handoff button { padding: 0.34rem 0.55rem; font-size: 0.78rem; }
   .card-scan { grid-template-columns: minmax(0, 1fr) auto; }

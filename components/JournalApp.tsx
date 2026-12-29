@@ -92,6 +92,7 @@ export function JournalApp() {
   const unnamedCopyArmed = useRef(false);
   const unnamedDownloadArmed = useRef(false);
   const unnamedCopyKey = useRef("");
+  const unnamedHandoffKind = useRef<"copy" | "download">("copy");
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
     events: WorldEvent[];
@@ -504,7 +505,7 @@ export function JournalApp() {
     const named = place.trim();
     const remainingUnnamed = unnamedIncluded.filter((record) => record.id !== id);
     if (named && !isGenericLabel(named) && !remainingUnnamed.length && /Name the unnamed visit/.test(notice)) {
-      setNotice("Visit named. Copy for Day One.");
+      setNotice(unnamedHandoffKind.current === "download" ? "Visit named. Download Markdown." : "Visit named. Copy for Day One.");
     }
   }
 
@@ -569,20 +570,25 @@ export function JournalApp() {
     const armed = kind === "copy" ? unnamedCopyArmed : unnamedDownloadArmed;
     if (!unnamedIncluded.length || armed.current) return false;
     armed.current = true;
+    unnamedHandoffKind.current = kind;
     setCopied(false);
     focusUnnamedVisit();
     const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
     const visits = unnamedIncluded.length === 1 ? "visit" : "visits";
-    if (kind === "download" && phone) {
-      setNotice(
-        `Name the unnamed ${visits}, then Copy for Day One. Open Write to download again and keep Unnamed visit.`,
-      );
-      return true;
-    }
-    const next = kind === "copy" ? "Copy for Day One" : "download";
+    const next = kind === "copy" ? "Copy for Day One" : phone ? "Download Markdown" : "download";
     const again = kind === "copy" ? "Copy for Day One" : "Download Markdown";
     setNotice(`Name the unnamed ${visits}, then ${next}. ${again} again to keep Unnamed visit.`);
     return true;
+  }
+
+  function downloadHandoff() {
+    if (!selectedRecords.length && !draft.body.trim()) {
+      setNotice("Include items from the day, then copy.");
+      return;
+    }
+    if (guardUnnamedHandoff("download")) return;
+    download(exportSelected("markdown"), `${date}.md`);
+    setNotice("Downloaded selected notes for Day One.");
   }
 
   async function copyHandoff() {
@@ -893,6 +899,7 @@ export function JournalApp() {
                 <div className="pane-handoff">
                   {selectedCount ? <span className="quiet-meta">{selectedCount} included</span> : null}
                   <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
+                  <button type="button" onClick={downloadHandoff}>Download Markdown</button>
                 </div>
               ) : null}
             </div>
@@ -1175,17 +1182,7 @@ export function JournalApp() {
             </div>
             <div className="export-actions">
               <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
-              <button
-                onClick={() => {
-                  if (!selectedRecords.length && !draft.body.trim()) {
-                    setNotice("Include items from the day, then copy.");
-                    return;
-                  }
-                  if (guardUnnamedHandoff("download")) return;
-                  download(exportSelected("markdown"), `${date}.md`);
-                  setNotice("Downloaded selected notes for Day One.");
-                }}
-              >
+              <button onClick={downloadHandoff}>
                 Download Markdown
               </button>
             </div>

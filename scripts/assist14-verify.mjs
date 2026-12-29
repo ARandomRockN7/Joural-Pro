@@ -132,8 +132,8 @@ await named.keyboard.press("Tab");
 await new Promise((r) => setTimeout(r, 280));
 const namedNotice = await notice(named);
 check(
-  "naming after a download prompt still points to Copy for Day One",
-  /Visit named/.test(namedNotice) && /Copy for Day One/.test(namedNotice),
+  "naming after a download prompt points to Download Markdown",
+  /Visit named/.test(namedNotice) && /Download Markdown/.test(namedNotice),
   namedNotice,
 );
 await named.evaluate(() => navigator.clipboard.writeText(""));
@@ -169,7 +169,7 @@ await new Promise((r) => setTimeout(r, 280));
 const mobileDownloadAsk = await notice(mobile);
 check(
   "first mobile download still asks to name the unnamed visit",
-  /Name the unnamed visit, then Copy for Day One/.test(mobileDownloadAsk) && /Open Write/.test(mobileDownloadAsk),
+  /Name the unnamed visit, then Download Markdown/.test(mobileDownloadAsk),
   mobileDownloadAsk,
 );
 await clickText(mobile, "Timeline");
