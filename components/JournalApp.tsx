@@ -903,7 +903,7 @@ export function JournalApp() {
       {notice ? <p className="notice">{notice}</p> : null}
 
       <div className="workspace">
-        <section className="pane timeline-pane" data-pane="timeline" hidden={mobilePane !== "timeline"}>
+        <section className={`pane timeline-pane${/Name the unnamed/.test(notice) ? " naming-ask" : ""}`} data-pane="timeline" hidden={mobilePane !== "timeline"}>
           <div className="day-lead">
           <div className="pane-head">
             <h2>This day</h2>

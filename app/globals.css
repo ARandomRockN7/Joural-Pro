@@ -735,6 +735,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .subhead, .toolbar, .pane { padding-left: 16px; padding-right: 16px; }
   .subhead { padding-top: 8px; padding-bottom: 8px; }
   .sources-panel, .import-preview, .notice, .help-panel { margin-left: 16px; margin-right: 16px; }
+  .notice { padding: 8px 16px; }
   .sources-panel, .help-panel { max-height: 42vh; overflow: auto; }
   .toolbar {
     display: grid;
@@ -802,6 +803,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
     margin: 0;
   }
   .timeline-pane .place-chip { white-space: nowrap; }
+  .timeline-pane.naming-ask .place-chips { display: none; }
   .timeline-pane .day-include { order: 3; }
   .timeline-pane .pane-handoff {
     order: 4;
