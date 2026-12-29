@@ -914,7 +914,7 @@ export function JournalApp() {
               {hasDay ? (
                 <div className="pane-handoff">
                   {selectedCount ? <span className="quiet-meta">{selectedCount} included</span> : null}
-                  <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
+                  <button className={selectedCount || draft.body.trim() ? "primary" : undefined} onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
                   <button type="button" onClick={downloadHandoff}>Download Markdown</button>
                 </div>
               ) : null}
@@ -1205,7 +1205,7 @@ export function JournalApp() {
               ) : null}
             </div>
             <div className="export-actions">
-              <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
+              <button className={selectedCount || draft.body.trim() ? "primary" : undefined} onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
               <button onClick={downloadHandoff}>
                 Download Markdown
               </button>
