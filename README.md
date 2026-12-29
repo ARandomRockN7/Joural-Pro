@@ -22,6 +22,10 @@ Open `http://127.0.0.1:3000`. No separate backend process is required beyond the
 
 Demo samples live in `samples/` and `public/samples/`. They are synthetic and stay separate from personal imports.
 
+## Design
+
+Journal Pro uses the Editorial skill. The interface reads tokens from `design/skills/editorial/DESIGN.md`. Later interface work should follow `design/skills/editorial/SKILL.md`. The other files under `design/` are shared design collections, not a Journal Pro-only restyle.
+
 ## Checks
 
 `npm test` runs the acceptance checks from `samples/TESTS.md`, plus time-zone and import tests.

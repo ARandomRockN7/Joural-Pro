@@ -1,5 +1,8 @@
 import type { Metadata, Viewport } from "next";
+import { EDITORIAL_DESIGN_PATH, editorialTokenStyle, readEditorialTokens } from "@/lib/design-tokens";
 import "./globals.css";
+
+const tokens = readEditorialTokens();
 
 export const metadata: Metadata = {
   title: "Journal Pro",
@@ -11,13 +14,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#111111",
+  themeColor: tokens.colors.primary,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" data-design-skill="editorial" data-design-source={EDITORIAL_DESIGN_PATH}>
+      <body>
+        <style dangerouslySetInnerHTML={{ __html: editorialTokenStyle(tokens) }} />
+        {children}
+      </body>
     </html>
   );
 }
