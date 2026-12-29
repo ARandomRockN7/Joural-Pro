@@ -136,14 +136,23 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
 .app.has-day .toolbar button { font-size: 0.86rem; }
 .toolbar .spacer { flex: 1; }
 
-.sources-panel, .import-preview, .notice {
+.sources-panel, .import-preview, .notice, .help-panel {
   margin: 0.55rem 1.1rem 0.7rem;
   padding: 0.8rem 0.9rem;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
-.sources-panel[hidden], .import-preview[hidden] { display: none; }
+.sources-panel[hidden], .import-preview[hidden], .help-panel[hidden] { display: none; }
+.help-panel h3 { margin: 0.4rem 0 0.25rem; font-size: 0.92rem; }
+.help-panel ol { margin: 0.2rem 0 0.4rem 1.15rem; padding: 0; }
+.help-panel li { margin: 0.18rem 0; font-size: 0.88rem; }
+.help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.7rem 1rem;
+  margin-top: 0.45rem;
+}
 .import-preview { max-height: none; }
 .preview-list { max-height: 36vh; overflow: auto; }
 .source-list {
@@ -220,14 +229,17 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   text-shadow: 0 1px 2px rgba(0,0,0,0.45);
 }
 
-.places, .hidden-list {
+.places, .hidden-list, .world-events {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 0.75rem 0.85rem;
   margin: 0.4rem 0 0.85rem;
 }
-.places h3, .hidden-list h3 { margin: 0 0 0.35rem; font-size: 0.92rem; }
+.places h3, .hidden-list h3, .world-events h3 { margin: 0 0 0.35rem; font-size: 0.92rem; }
+.world-events ul { margin: 0.45rem 0 0.35rem 1.1rem; padding: 0; }
+.world-events li { margin: 0.35rem 0; font-size: 0.88rem; line-height: 1.4; }
+.world-events a { color: var(--accent); }
 .place-row, .hidden-row {
   display: flex;
   justify-content: space-between;
@@ -431,8 +443,8 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .day-nav .nav-step, .day-nav .today { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.82rem; white-space: nowrap; }
   .subhead, .toolbar, .pane { padding-left: 0.8rem; padding-right: 0.8rem; }
   .subhead { padding-top: 0.22rem; padding-bottom: 0.22rem; }
-  .sources-panel, .import-preview, .notice { margin-left: 0.8rem; margin-right: 0.8rem; }
-  .sources-panel { max-height: 28vh; overflow: auto; }
+  .sources-panel, .import-preview, .notice, .help-panel { margin-left: 0.8rem; margin-right: 0.8rem; }
+  .sources-panel, .help-panel { max-height: 46vh; overflow: auto; }
   .toolbar {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -450,7 +462,8 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .app.mobile-write .toolbar,
   .app.mobile-write .subhead,
   .app.mobile-write .import-preview,
-  .app.mobile-write .sources-panel { display: none; }
+  .app.mobile-write .sources-panel,
+  .app.mobile-write .help-panel { display: none; }
   .event { grid-template-columns: 3.4rem 1fr; gap: 0.5rem; }
   .assoc, .gap { margin-left: 0; }
   .preview-row { grid-template-columns: auto 1fr; }

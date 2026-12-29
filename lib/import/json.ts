@@ -2,7 +2,7 @@ import { fingerprint } from "../fingerprint";
 import { hasExplicitOffset, overlapsDay, dayWindow } from "../time";
 import type { ImportIssue, ImportResult, JournalRecord, RecordType, SourceId } from "../types";
 
-const TYPES = new Set(["calendar", "visit", "photo", "voice", "task", "note", "audio"]);
+const TYPES = new Set(["calendar", "visit", "trip", "photo", "voice", "task", "note", "audio"]);
 
 function asType(value: unknown): RecordType | null {
   return typeof value === "string" && TYPES.has(value) ? (value as RecordType) : null;

@@ -28,4 +28,4 @@ Session drafts stay in `sessionStorage`. Cloud drafts go through `/api/drafts`, 
 
 ## Connectors
 
-This release reads supplied samples and local files. Outlook Graph, Google Photos Picker, Notion, and a verified Day One ZIP are follow-on integrations and are marked unavailable.
+This release reads supplied samples and local files, including phone Timeline exports. Timeline files are parsed in the browser and filtered to the selected local day. Coordinates stay on device. World events come from Wikipedia’s dated current-events page and are labeled public context. Outlook Graph, Google Photos Picker, Notion, and a verified Day One ZIP are follow-on integrations and are marked unavailable.

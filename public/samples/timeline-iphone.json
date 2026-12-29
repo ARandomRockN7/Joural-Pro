@@ -1,0 +1,67 @@
+[
+  {
+    "startTime": "2026-06-17T22:10:00.000-07:00",
+    "endTime": "2026-06-18T07:40:00.000-07:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.900000",
+      "topCandidate": {
+        "probability": "0.810000",
+        "semanticType": "Home",
+        "placeID": "ChIJsampleIphoneHome",
+        "placeLocation": "geo:34.052200,-118.243700"
+      }
+    }
+  },
+  {
+    "startTime": "2026-06-18T08:51:00.000-07:00",
+    "endTime": "2026-06-18T08:57:00.000-07:00",
+    "activity": {
+      "start": "geo:34.052200,-118.243700",
+      "end": "geo:34.048900,-118.251800",
+      "distanceMeters": "920.000000",
+      "topCandidate": {
+        "type": "walking",
+        "probability": "0.770000"
+      }
+    }
+  },
+  {
+    "startTime": "2026-06-18T08:57:00.000-07:00",
+    "endTime": "2026-06-18T09:38:00.000-07:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.880000",
+      "topCandidate": {
+        "probability": "0.700000",
+        "semanticType": "Unknown",
+        "placeID": "ChIJsampleIphoneStudio",
+        "placeLocation": "geo:34.048900,-118.251800"
+      }
+    }
+  },
+  {
+    "startTime": "2026-06-18T17:10:00.000-07:00",
+    "endTime": "2026-06-18T17:40:00.000-07:00",
+    "timelinePath": [
+      {
+        "point": "geo:34.049000,-118.250000",
+        "durationMinutesOffsetFromStartTime": "4"
+      }
+    ]
+  },
+  {
+    "startTime": "2026-06-19T09:00:00.000-07:00",
+    "endTime": "2026-06-19T10:00:00.000-07:00",
+    "visit": {
+      "hierarchyLevel": "0",
+      "probability": "0.840000",
+      "topCandidate": {
+        "probability": "0.640000",
+        "semanticType": "Unknown",
+        "placeID": "ChIJsampleIphoneNext",
+        "placeLocation": "geo:34.050100,-118.250200"
+      }
+    }
+  }
+]

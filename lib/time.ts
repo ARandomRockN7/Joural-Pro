@@ -139,7 +139,7 @@ export function overlapsDay(record: JournalRecord, window: DayWindow): boolean {
   if (record.type === "calendar" && record.end) {
     return start.getTime() < dayEnd && end.getTime() > dayStart;
   }
-  if (record.type === "visit" && record.end) {
+  if ((record.type === "visit" || record.type === "trip") && record.end) {
     return start.getTime() < dayEnd && end.getTime() > dayStart;
   }
   const point = recordInstant(record);

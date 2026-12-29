@@ -8,8 +8,10 @@ import { associationLabel, evidenceNote } from "@/lib/group";
 import { parseIcs } from "@/lib/import/ics";
 import { parseNormalizedJson, looksLikeNormalizedJson } from "@/lib/import/json";
 import { recordFromPhotoMeta } from "@/lib/import/photo-meta";
-import { detectTimelineExport, looksLikeTimeline } from "@/lib/import/timeline";
+import { looksLikeTimeline, parseTimelineExport } from "@/lib/import/timeline";
 import { mergeRecords } from "@/lib/merge";
+import { TIMELINE_EXPORT_HELP } from "@/lib/timeline-help";
+import type { WorldEvent } from "@/lib/world-events";
 import {
   activeTimeline,
   contextRecords,
@@ -71,9 +73,18 @@ export function JournalApp() {
   const [dragging, setDragging] = useState(false);
   const [importError, setImportError] = useState("");
   const [notice, setNotice] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [worldEvents, setWorldEvents] = useState<{
+    status: "idle" | "loading" | "ready" | "error";
+    events: WorldEvent[];
+    pageUrl?: string;
+    message?: string;
+  }>({ status: "idle", events: [] });
   const fileRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLInputElement>(null);
   const started = useRef(performance.now());
+  const timelineRaw = useRef<unknown>(null);
+  const worldCache = useRef(new Map<string, { events: WorldEvent[]; pageUrl?: string; message?: string; status: "ready" | "error" }>());
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -104,6 +115,50 @@ export function JournalApp() {
     if (!ready) return;
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ date, timeZone, draft }));
   }, [date, timeZone, draft, ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const cached = worldCache.current.get(date);
+    if (cached) {
+      setWorldEvents(cached);
+      return;
+    }
+    let cancelled = false;
+    setWorldEvents({ status: "loading", events: [] });
+    fetch(`/api/world-events?date=${encodeURIComponent(date)}`)
+      .then(async (response) => {
+        const data = await response.json();
+        if (cancelled) return;
+        if (!response.ok || data.error) {
+          setWorldEvents({
+            status: "error",
+            events: [],
+            pageUrl: typeof data.pageUrl === "string" ? data.pageUrl : undefined,
+            message: typeof data.error === "string" ? data.error : "World events could not be loaded for this date.",
+          });
+          return;
+        }
+        const next = {
+          status: "ready" as const,
+          events: Array.isArray(data.events) ? data.events : [],
+          pageUrl: typeof data.pageUrl === "string" ? data.pageUrl : undefined,
+          message: Array.isArray(data.events) && data.events.length === 0 ? "No public events were listed for this date." : undefined,
+        };
+        worldCache.current.set(date, next);
+        setWorldEvents(next);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setWorldEvents({
+          status: "error",
+          events: [],
+          message: "World events could not be loaded for this date.",
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [date, ready]);
 
   const day = useMemo(
     () =>
@@ -150,21 +205,27 @@ export function JournalApp() {
   function changeDay(nextDate: string, nextZone = timeZone) {
     setDate(nextDate);
     setTimeZone(nextZone);
-    setDraft((current) => ({
-      ...emptyDraft(nextDate, nextZone, current.storage),
-      records: current.records,
-      corrections: current.corrections,
-      rejectedAssociationIds: current.rejectedAssociationIds,
-      confirmedAssociationIds: current.confirmedAssociationIds,
-      hiddenIds: current.hiddenIds,
-      selectedIds: current.date === nextDate ? current.selectedIds : [],
-      outline: current.date === nextDate ? current.outline : "",
-      body: current.date === nextDate ? current.body : "",
-      originalDictation: current.date === nextDate ? current.originalDictation : "",
-      cleanedDictation: current.date === nextDate ? current.cleanedDictation : "",
-      entryDate: nextDate,
-      storage: current.storage,
-    }));
+    setDraft((current) => {
+      const kept = current.records.filter((record) => record.source !== "maps-timeline");
+      const timelineRecords = timelineRaw.current
+        ? parseTimelineExport(timelineRaw.current, { date: nextDate, timeZone: nextZone }).records
+        : current.records.filter((record) => record.source === "maps-timeline");
+      return {
+        ...emptyDraft(nextDate, nextZone, current.storage),
+        records: [...kept, ...timelineRecords],
+        corrections: current.corrections,
+        rejectedAssociationIds: current.rejectedAssociationIds,
+        confirmedAssociationIds: current.confirmedAssociationIds,
+        hiddenIds: current.hiddenIds,
+        selectedIds: current.date === nextDate ? current.selectedIds : [],
+        outline: current.date === nextDate ? current.outline : "",
+        body: current.date === nextDate ? current.body : "",
+        originalDictation: current.date === nextDate ? current.originalDictation : "",
+        cleanedDictation: current.date === nextDate ? current.cleanedDictation : "",
+        entryDate: nextDate,
+        storage: current.storage,
+      };
+    });
   }
 
   function ingest(records: JournalRecord[], nextIssues: ImportIssue[], nextDate = date, nextZone = timeZone) {
@@ -198,8 +259,21 @@ export function JournalApp() {
     if (!metrics.timelineMs) setMetrics((value) => ({ ...value, timelineMs: Math.round(performance.now() - started.current) }));
   }
 
-  async function loadSample(kind: "ordinary" | "clock" | "ics") {
+  async function loadSample(kind: "ordinary" | "clock" | "ics" | "timeline") {
     setSources((items) => items.map((item) => (item.id === "demo" ? { ...item, state: "loading" } : item)));
+    if (kind === "timeline") {
+      setDate("2026-06-18");
+      setTimeZone("America/Los_Angeles");
+      const raw = await fetch("/samples/timeline-export.json").then((res) => res.json());
+      timelineRaw.current = raw;
+      const result = parseTimelineExport(raw, {
+        date: "2026-06-18",
+        timeZone: "America/Los_Angeles",
+      });
+      ingest(result.records, result.issues, "2026-06-18", "America/Los_Angeles");
+      setSources((items) => items.map((item) => (item.id === "demo" || item.id === "maps-timeline" ? { ...item, state: "ready" } : item)));
+      return;
+    }
     if (kind === "ordinary") {
       setDate("2026-06-18");
       setTimeZone("America/Los_Angeles");
@@ -250,7 +324,10 @@ export function JournalApp() {
           collected.push(...result.records);
           nextIssues.push(...result.issues);
         } else if (looksLikeTimeline(raw)) {
-          nextIssues.push(...detectTimelineExport(raw).issues);
+          timelineRaw.current = raw;
+          const result = parseTimelineExport(raw, { date, timeZone });
+          collected.push(...result.records);
+          nextIssues.push(...result.issues);
         } else {
           nextIssues.push(...parseNormalizedJson(raw, { date, timeZone }).issues);
         }
@@ -288,6 +365,7 @@ export function JournalApp() {
 
   function confirmPreview() {
     setPreview([]);
+    setIssues((items) => items.filter((issue) => issue.needsClarification));
   }
 
   function toggleSource(id: SourceStatus["id"]) {
@@ -514,7 +592,9 @@ export function JournalApp() {
         <button className="primary" onClick={() => void loadSample("ordinary")}>Load ordinary day</button>
         <button onClick={() => void loadSample("clock")}>Load clock-change day</button>
         <button onClick={() => void loadSample("ics")}>Load sample calendar</button>
+        <button onClick={() => void loadSample("timeline")}>Load Timeline sample</button>
         <button onClick={() => fileRef.current?.click()}>Choose files</button>
+        <button onClick={() => setHelpOpen((open) => !open)}>Phone Timeline export</button>
         <input
           ref={fileRef}
           type="file"
@@ -528,6 +608,30 @@ export function JournalApp() {
           Sources{localOffCount ? ` · ${localOffCount} off` : ""}
         </button>
       </div>
+
+      <section className="help-panel" hidden={!helpOpen} data-testid="timeline-help">
+        <strong>Download Timeline from your phone</strong>
+        <p className="quiet-meta">{TIMELINE_EXPORT_HELP.intro}</p>
+        <div className="help-grid">
+          <div>
+            <h3>iPhone</h3>
+            <ol>
+              {TIMELINE_EXPORT_HELP.iphone.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3>Android</h3>
+            <ol>
+              {TIMELINE_EXPORT_HELP.android.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <p className="quiet-meta">{TIMELINE_EXPORT_HELP.note}</p>
+      </section>
 
       <section className="sources-panel" hidden={!sourcesOpen}>
         <strong>Sources</strong>
@@ -563,7 +667,7 @@ export function JournalApp() {
             ))}
           </div>
           {issues.map((issue, index) => (
-            <p className="issue" key={`${issue.code}-${index}`}>{issue.message}</p>
+            <p className={issue.code === "timeline_parsed" ? "quiet-meta" : "issue"} key={`${issue.code}-${index}`}>{issue.message}</p>
           ))}
           {importError ? <p className="issue">{importError}</p> : null}
           {day.dayRecords.filter((record) => record.uncertainTimestamp).map((record) => (
@@ -647,20 +751,20 @@ export function JournalApp() {
                       <h3>{labelFor(record)}</h3>
                       {record.type === "voice" && record.text ? <p className="quote">{record.text}</p> : null}
                       <p className="note">{evidenceNote(record)}</p>
-                      {record.place ? (
+                      {record.place || record.type === "visit" || record.type === "trip" ? (
                         editingPlace === record.id ? (
                           <label>
                             Place
                             <input
                               autoFocus
-                              value={record.place}
+                              value={record.place || ""}
                               onChange={(event) => correctPlace(record.id, event.target.value)}
                               onBlur={() => setEditingPlace(null)}
                             />
                           </label>
                         ) : (
                           <p className="place-line">
-                            <span>{record.place}</span>
+                            <span>{record.place || "Add a place label"}</span>
                             <button type="button" className="text-btn" onClick={() => setEditingPlace(record.id)}>Edit place</button>
                           </p>
                         )
@@ -715,6 +819,31 @@ export function JournalApp() {
               </div>
             </div>
           ) : null}
+          <div className="world-events" data-testid="world-events">
+            <h3>World events</h3>
+            <p className="quiet-meta">Public context from Wikipedia’s dated current-events page. This is not a record of your day.</p>
+            {worldEvents.status === "loading" ? <p className="quiet-meta">Loading public context…</p> : null}
+            {worldEvents.status === "error" ? <p className="issue">{worldEvents.message || "World events could not be loaded for this date."}</p> : null}
+            {worldEvents.status === "ready" && worldEvents.events.length === 0 ? (
+              <p className="quiet-meta">{worldEvents.message || "No public events were listed for this date."}</p>
+            ) : null}
+            {worldEvents.events.length ? (
+              <ul>
+                {worldEvents.events.map((event) => (
+                  <li key={event.text}>
+                    {event.text}
+                    {event.sources.length ? <span className="quiet-meta"> {event.sources.join("; ")}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {worldEvents.pageUrl ? (
+              <p className="quiet-meta">
+                Source: <a href={worldEvents.pageUrl} target="_blank" rel="noreferrer">Wikipedia current events</a>
+                {" · "}Text is CC BY-SA.
+              </p>
+            ) : null}
+          </div>
         </section>
 
         <section className="pane write-pane editor" data-pane="write" hidden={mobilePane !== "write"}>
@@ -818,6 +947,7 @@ function shortLabel(record?: JournalRecord): string {
 function typeLabel(record: JournalRecord): string {
   if (record.type === "calendar") return record.cancelled ? "Cancelled plan" : "Plan";
   if (record.type === "visit") return "Visit";
+  if (record.type === "trip") return "Trip";
   if (record.type === "photo") return "Photo";
   if (record.type === "voice") return "Voice";
   if (record.type === "task") return record.status === "completed" ? "Completed task" : "Planned task";

@@ -15,7 +15,7 @@ Open `http://127.0.0.1:3000`. No separate backend process is required beyond the
 ## First-release workflow
 
 1. Pick a date and time zone. Defaults follow the device, and can be changed for travel.
-2. Load the synthetic samples, or import local JSON, photos, an `.ics` file, or pasted text.
+2. Load the synthetic samples, or import local JSON, photos, an `.ics` file, a phone Timeline export, or pasted text.
 3. Review the import preview. Uncertain timestamps stay flagged.
 4. Include only the items that should appear in the entry.
 5. Save a session draft or a private cloud draft, then copy or download Markdown.
@@ -40,4 +40,4 @@ Copy `.env.example`. Do not commit secrets. Optional `OPENAI_API_KEY` enables th
 
 ## Gaps
 
-Outlook, Google Photos Picker, parsed Maps Timeline variants, Notion tasks, and a tested Day One ZIP are follow-on work. See `ARCHITECTURE.md`.
+Outlook, Google Photos Picker, Notion tasks, and a tested Day One ZIP are follow-on work. Phone Timeline exports can be imported and filtered to the selected day. See `ARCHITECTURE.md`.

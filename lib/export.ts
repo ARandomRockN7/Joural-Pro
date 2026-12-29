@@ -50,6 +50,7 @@ function renderRecord(record: JournalRecord, selection: ExportSelection): string
       : `Plan: ${record.title || "event"}`;
   }
   if (record.type === "visit") return `Visit: ${record.place || "place"}`;
+  if (record.type === "trip") return `Trip: ${record.place || record.title || "trip"}`;
   if (record.type === "task") return `${record.title || "Task"} (${record.status || "planned"})`;
   return record.title || record.text || "";
 }

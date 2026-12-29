@@ -1,0 +1,60 @@
+{
+  "timelineObjects": [
+    {
+      "placeVisit": {
+        "location": {
+          "latitudeE7": 340522000,
+          "longitudeE7": -1182437000,
+          "placeId": "ChIJsampleTakeoutHome",
+          "name": "Home",
+          "address": "Sample address"
+        },
+        "duration": {
+          "startTimestamp": "2026-06-17T20:00:00Z",
+          "endTimestamp": "2026-06-18T06:30:00Z"
+        }
+      }
+    },
+    {
+      "activitySegment": {
+        "startLocation": { "latitudeE7": 340522000, "longitudeE7": -1182437000 },
+        "endLocation": { "latitudeE7": 340489000, "longitudeE7": -1182518000 },
+        "duration": {
+          "startTimestamp": "2026-06-18T15:51:00Z",
+          "endTimestamp": "2026-06-18T15:57:00Z"
+        },
+        "distance": 920,
+        "activityType": "WALKING"
+      }
+    },
+    {
+      "placeVisit": {
+        "location": {
+          "latitudeE7": 340489000,
+          "longitudeE7": -1182518000,
+          "placeId": "ChIJsampleTakeoutStudio",
+          "name": "Paper Studio",
+          "address": "Sample studio"
+        },
+        "duration": {
+          "startTimestamp": "2026-06-18T15:57:00Z",
+          "endTimestamp": "2026-06-18T16:38:00Z"
+        }
+      }
+    },
+    {
+      "placeVisit": {
+        "location": {
+          "latitudeE7": 340501000,
+          "longitudeE7": -1182502000,
+          "placeId": "ChIJsampleTakeoutNext",
+          "name": "Next day stop"
+        },
+        "duration": {
+          "startTimestamp": "2026-06-19T16:00:00Z",
+          "endTimestamp": "2026-06-19T17:00:00Z"
+        }
+      }
+    }
+  ]
+}

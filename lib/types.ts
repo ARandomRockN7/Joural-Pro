@@ -1,6 +1,7 @@
 export type RecordType =
   | "calendar"
   | "visit"
+  | "trip"
   | "photo"
   | "voice"
   | "task"

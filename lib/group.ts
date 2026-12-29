@@ -61,6 +61,9 @@ export function evidenceNote(record: JournalRecord): string {
       ? "Visit estimate. Duration and place stay editable."
       : "Visit record.";
   }
+  if (record.type === "trip") {
+    return "Trip estimate from Timeline. The place label stays editable.";
+  }
   if (record.type === "task") {
     return record.status === "completed" && record.completedAt
       ? "Task completion with an explicit completion time."

@@ -1,0 +1,102 @@
+{
+  "semanticSegments": [
+    {
+      "startTime": "2026-06-17T18:10:00.000-07:00",
+      "endTime": "2026-06-17T21:40:00.000-07:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.91,
+        "topCandidate": {
+          "placeId": "ChIJsampleHomePrev",
+          "semanticType": "HOME",
+          "probability": 0.88,
+          "placeLocation": { "latLng": "34.0522°, -118.2437°" }
+        }
+      }
+    },
+    {
+      "startTime": "2026-06-18T08:12:00.000-07:00",
+      "endTime": "2026-06-18T08:51:00.000-07:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.86,
+        "topCandidate": {
+          "placeId": "ChIJsampleHome",
+          "semanticType": "HOME",
+          "probability": 0.8,
+          "placeLocation": { "latLng": "34.0522°, -118.2437°" }
+        }
+      }
+    },
+    {
+      "startTime": "2026-06-18T08:51:00.000-07:00",
+      "endTime": "2026-06-18T08:57:00.000-07:00",
+      "activity": {
+        "start": { "latLng": "34.0522°, -118.2437°" },
+        "end": { "latLng": "34.0489°, -118.2518°" },
+        "distanceMeters": 920,
+        "topCandidate": { "type": "walking", "probability": 0.77 }
+      }
+    },
+    {
+      "startTime": "2026-06-18T08:57:00.000-07:00",
+      "endTime": "2026-06-18T09:38:00.000-07:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.9,
+        "topCandidate": {
+          "placeId": "ChIJsampleStudio",
+          "semanticType": "UNKNOWN",
+          "probability": 0.71,
+          "placeLocation": { "latLng": "34.0489°, -118.2518°" }
+        }
+      }
+    },
+    {
+      "startTime": "2026-06-18T09:38:00.000-07:00",
+      "endTime": "2026-06-18T10:05:00.000-07:00",
+      "activity": {
+        "start": { "latLng": "34.0489°, -118.2518°" },
+        "end": { "latLng": "34.0407°, -118.2468°" },
+        "distanceMeters": 1800,
+        "topCandidate": { "type": "in passenger vehicle", "probability": 0.84 }
+      }
+    },
+    {
+      "startTime": "2026-06-18T12:10:00.000-07:00",
+      "endTime": "2026-06-18T13:02:00.000-07:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.82,
+        "topCandidate": {
+          "placeId": "ChIJsampleWork",
+          "semanticType": "WORK",
+          "probability": 0.79,
+          "placeLocation": { "latLng": "34.0407°, -118.2468°" }
+        }
+      }
+    },
+    {
+      "startTime": "2026-06-18T16:40:00.000-07:00",
+      "endTime": "2026-06-18T17:05:00.000-07:00",
+      "timelinePath": [
+        { "point": { "latLng": "34.0410°, -118.2470°" }, "time": "2026-06-18T16:44:00.000-07:00" },
+        { "point": { "latLng": "34.0460°, -118.2490°" }, "time": "2026-06-18T16:55:00.000-07:00" }
+      ]
+    },
+    {
+      "startTime": "2026-06-19T08:00:00.000-07:00",
+      "endTime": "2026-06-19T09:15:00.000-07:00",
+      "visit": {
+        "hierarchyLevel": 0,
+        "probability": 0.87,
+        "topCandidate": {
+          "placeId": "ChIJsampleNextDay",
+          "semanticType": "UNKNOWN",
+          "probability": 0.66,
+          "placeLocation": { "latLng": "34.0501°, -118.2502°" }
+        }
+      }
+    }
+  ]
+}

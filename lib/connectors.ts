@@ -7,7 +7,7 @@ export const DEFAULT_SOURCES: SourceStatus[] = [
   { id: "local-json", label: "Local JSON", enabled: true, state: "ready", detail: "Normalized journal JSON stays on this device until you save a cloud draft." },
   { id: "local-photos", label: "Local photos", enabled: true, state: "ready", detail: "Selected photos only. The library is not searched." },
   { id: "calendar-file", label: "Calendar file", enabled: true, state: "ready", detail: "ICS import works when calendar sign-in is unavailable." },
-  { id: "maps-timeline", label: "Maps Timeline export", enabled: true, state: "ready", detail: "Format is detected before records are interpreted." },
+  { id: "maps-timeline", label: "Maps Timeline export", enabled: true, state: "ready", detail: "Phone export is filtered to this day in the browser. Coordinates stay on this device." },
   { id: "paste", label: "Typed or pasted text", enabled: true, state: "ready", detail: "Plain text fallback." },
   { id: "dictation", label: "Microphone / audio", enabled: true, state: "ready", detail: "Permission, upload, or typed fallback." },
   { id: "outlook", label: "Outlook calendar", enabled: false, state: "unavailable", detail: "Follow-on. Delegated read-only Graph is not configured." },
