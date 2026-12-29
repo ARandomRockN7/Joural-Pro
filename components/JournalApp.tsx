@@ -93,6 +93,7 @@ export function JournalApp() {
   const unnamedDownloadArmed = useRef(false);
   const unnamedCopyKey = useRef("");
   const unnamedHandoffKind = useRef<"copy" | "download">("copy");
+  const [emptyHandoffAsk, setEmptyHandoffAsk] = useState<"copy" | "download">("copy");
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
     events: WorldEvent[];
@@ -597,6 +598,7 @@ export function JournalApp() {
 
   function downloadHandoff() {
     if (!selectedRecords.length && !draft.body.trim()) {
+      setEmptyHandoffAsk("download");
       setNotice(emptyHandoffNotice("download"));
       focusIncludeDay();
       return;
@@ -608,6 +610,7 @@ export function JournalApp() {
 
   async function copyHandoff() {
     if (!selectedRecords.length && !draft.body.trim()) {
+      setEmptyHandoffAsk("copy");
       setNotice(emptyHandoffNotice("copy"));
       focusIncludeDay();
       return;
@@ -1195,7 +1198,7 @@ export function JournalApp() {
                   ))}
                 </ul>
               ) : (
-                <p className="quiet-meta">{unselectedCount ? "Include day, then Copy for Day One." : "Include items from the day, then Copy for Day One."}</p>
+                <p className="quiet-meta">{unselectedCount ? `Include day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.` : `Include items from the day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.`}</p>
               )}
               {draft.body.trim() ? <p className="quiet-meta">Scratch notes included.</p> : null}
               {unnamedIncluded.length ? (
