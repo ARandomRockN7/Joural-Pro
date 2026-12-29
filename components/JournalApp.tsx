@@ -554,7 +554,7 @@ export function JournalApp() {
   const places = [...new Set(
     day.dayRecords
       .map((record) => record.place)
-      .filter((place): place is string => Boolean(place) && !["Visit", "Walking trip", "Driving trip", "Trip"].includes(place)),
+      .filter((place): place is string => typeof place === "string" && place.length > 0 && !["Visit", "Walking trip", "Driving trip", "Trip"].includes(place)),
   )];
   const photos = day.dayRecords.filter((record) => record.type === "photo" && record.mediaUrl);
   const hiddenRecords = day.dayRecords.filter((record) => record.hidden);
