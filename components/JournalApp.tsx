@@ -990,7 +990,7 @@ export function JournalApp() {
                 {!grouped || needsInclude ? (
                   <div className="assoc-actions">
                     {!grouped ? (
-                      <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Confirm</button>
+                      <button onClick={() => includeAssociation(association.id, visibleIds)}>Confirm</button>
                     ) : needsInclude ? (
                       <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Include grouped</button>
                     ) : null}
