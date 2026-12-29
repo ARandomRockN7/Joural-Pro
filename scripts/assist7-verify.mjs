@@ -136,10 +136,12 @@ await new Promise((r) => setTimeout(r, 300));
 await shot(mobile, "mobile-unnamed-focused");
 const mobileFocused = await mobile.evaluate(() => ({
   pane: document.querySelector("[data-pane=timeline]")?.hidden ? "write" : "timeline",
-  unnamed: Boolean(document.querySelector(".card.unnamed input")),
+  unnamed: Boolean(document.querySelector("[data-handoff-name]")),
   active: document.activeElement?.tagName || "",
+  focusedName: document.activeElement?.getAttribute("data-handoff-name") || "",
+  fieldHeight: Math.round(document.activeElement?.getBoundingClientRect().height || 0),
 }));
-check("mobile name prompt returns to the unnamed visit field", mobileFocused.pane === "timeline" && mobileFocused.unnamed, JSON.stringify(mobileFocused));
+check("mobile name prompt keeps the unnamed visit field on Write", mobileFocused.pane === "write" && mobileFocused.unnamed && Boolean(mobileFocused.focusedName) && mobileFocused.fieldHeight >= 44, JSON.stringify(mobileFocused));
 await mobile.keyboard.type("Corner cafe", { delay: 4 });
 await mobile.keyboard.press("Tab");
 await new Promise((r) => setTimeout(r, 250));

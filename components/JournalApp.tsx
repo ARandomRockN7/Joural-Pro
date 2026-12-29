@@ -748,6 +748,7 @@ export function JournalApp() {
   const selectedCount = selectedRecords.length;
   const unselectedCount = timeline.filter((record) => record.type !== "trip" && !draft.selectedIds.includes(record.id)).length;
   const unnamedIncluded = selectedRecords.filter((record) => isUnnamedVisit(record));
+  const handoffNaming = selectedRecords.filter((record) => record.type === "visit" && (isUnnamedVisit(record) || editingPlace === record.id));
 
   function cardClock(when: string) {
     const splitAt = when.indexOf(" · ");
@@ -763,10 +764,14 @@ export function JournalApp() {
   function focusUnnamedVisit() {
     const record = unnamedIncluded[0] || timeline.find((item) => isUnnamedVisit(item));
     if (!record) return;
-    setMobilePane("timeline");
+    const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
+    const stayOnWrite = phone && mobilePane === "write";
+    if (!stayOnWrite) setMobilePane("timeline");
     setEditingPlace(record.id);
     window.setTimeout(() => {
-      const input = document.querySelector(`[data-record="${record.id}"] input`) as HTMLInputElement | null;
+      const handoff = document.querySelector(`[data-handoff-name="${record.id}"]`) as HTMLInputElement | null;
+      const card = document.querySelector(`[data-record="${record.id}"] input`) as HTMLInputElement | null;
+      const input = stayOnWrite ? handoff : card;
       input?.scrollIntoView({ block: "nearest" });
       input?.focus();
     }, 50);
@@ -1272,6 +1277,19 @@ export function JournalApp() {
                   {unnamedIncluded.length === 1 ? "Name unnamed visit" : `Name ${unnamedIncluded.length} unnamed visits`}
                 </button>
               ) : null}
+              {handoffNaming.map((record) => (
+                <label className="place-edit handoff-name" key={record.id}>
+                  <span>Name this place</span>
+                  <input
+                    data-handoff-name={record.id}
+                    value={isGenericLabel(record.place) ? "" : record.place || ""}
+                    placeholder="Studio, cafe, home…"
+                    onFocus={() => setEditingPlace(record.id)}
+                    onChange={(event) => correctPlace(record.id, event.target.value)}
+                    onBlur={() => setEditingPlace(null)}
+                  />
+                </label>
+              ))}
             </div>
             <div className="export-actions">
               <button className={selectedCount || draft.body.trim() ? "primary" : undefined} onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
