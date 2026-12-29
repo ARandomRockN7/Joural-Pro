@@ -818,6 +818,18 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
     gap: 8px;
   }
   .timeline-pane .pane-handoff button { width: 100%; }
+  .handoff-bar { padding: 8px; }
+  .handoff-bar > .export-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .handoff-bar > .export-actions button {
+    width: 100%;
+    padding: 8px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
   .write-hidden { display: block; margin: 0 0 16px; }
   .export-panel pre { padding: 8px; }
   .timeline-pane .assoc { order: 5; }
