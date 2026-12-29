@@ -31,11 +31,20 @@ async function fresh(width, height) {
 }
 
 async function copiedHandoff(page) {
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
-    button?.click();
-  });
-  await page.waitForFunction(() => /Copied|Copy failed/.test(document.body.textContent || ""), { timeout: 4000 }).catch(() => {});
+  const clickCopy = () =>
+    page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
+      button?.click();
+    });
+  await clickCopy();
+  await page.waitForFunction(() => /Copied|Copy failed|Name the unnamed visit/.test(document.body.textContent || ""), { timeout: 4000 }).catch(() => {});
+  const needsName = await page.evaluate(
+    () => /Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
+  );
+  if (needsName) {
+    await clickCopy();
+    await page.waitForFunction(() => /Copied|Copy failed/.test(document.body.textContent || ""), { timeout: 4000 }).catch(() => {});
+  }
   return page.evaluate(async () => {
     try {
       return await navigator.clipboard.readText();

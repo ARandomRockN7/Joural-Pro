@@ -41,11 +41,20 @@ async function shot(page, name) {
 }
 
 async function copiedHandoff(page) {
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
-    button?.click();
-  });
+  const clickCopy = () =>
+    page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
+      button?.click();
+    });
+  await clickCopy();
   await new Promise((r) => setTimeout(r, 250));
+  const needsName = await page.evaluate(
+    () => /Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
+  );
+  if (needsName) {
+    await clickCopy();
+    await new Promise((r) => setTimeout(r, 250));
+  }
   return page.evaluate(async () => {
     try {
       return await navigator.clipboard.readText();

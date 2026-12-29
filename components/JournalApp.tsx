@@ -89,6 +89,8 @@ export function JournalApp() {
   const [worldOpen, setWorldOpen] = useState(false);
   const [worldExpanded, setWorldExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const unnamedCopyArmed = useRef(false);
+  const unnamedCopyKey = useRef("");
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
     events: WorldEvent[];
@@ -443,6 +445,7 @@ export function JournalApp() {
       const selected = new Set(current.selectedIds);
       let outline = current.outline;
       for (const record of timeline) {
+        if (record.type === "trip") continue;
         if (selected.has(record.id)) continue;
         selected.add(record.id);
         outline = `${outline}${outline ? "\n" : ""}- ${shortLabel(record)}`;
@@ -555,6 +558,22 @@ export function JournalApp() {
       setNotice("Include items from the day, then copy.");
       return;
     }
+    const unnamedKey = unnamedIncluded.map((record) => record.id).join("|");
+    if (unnamedCopyKey.current !== unnamedKey) {
+      unnamedCopyKey.current = unnamedKey;
+      unnamedCopyArmed.current = false;
+    }
+    if (unnamedIncluded.length && !unnamedCopyArmed.current) {
+      unnamedCopyArmed.current = true;
+      setCopied(false);
+      focusUnnamedVisit();
+      setNotice(
+        unnamedIncluded.length === 1
+          ? "Name the unnamed visit, then copy. Copy again to keep Unnamed visit."
+          : "Name the unnamed visits, then copy. Copy again to keep Unnamed visit.",
+      );
+      return;
+    }
     const text = exportSelected("markdown");
     try {
       await navigator.clipboard.writeText(text);
@@ -655,7 +674,7 @@ export function JournalApp() {
   const visibleWorldEvents = worldExpanded ? worldEvents.events : worldEvents.events.slice(0, 4);
   const selectedRecords = day.dayRecords.filter((record) => draft.selectedIds.includes(record.id) && !record.hidden);
   const selectedCount = selectedRecords.length;
-  const unselectedCount = timeline.filter((record) => !draft.selectedIds.includes(record.id)).length;
+  const unselectedCount = timeline.filter((record) => record.type !== "trip" && !draft.selectedIds.includes(record.id)).length;
   const unnamedIncluded = selectedRecords.filter((record) => isUnnamedVisit(record));
 
   function focusUnnamedVisit() {

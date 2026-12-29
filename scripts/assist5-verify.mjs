@@ -41,11 +41,20 @@ async function shot(page, name) {
 }
 
 async function copiedHandoff(page) {
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
-    button?.click();
-  });
+  const clickCopy = () =>
+    page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
+      button?.click();
+    });
+  await clickCopy();
   await new Promise((r) => setTimeout(r, 250));
+  const needsName = await page.evaluate(
+    () => /Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
+  );
+  if (needsName) {
+    await clickCopy();
+    await new Promise((r) => setTimeout(r, 250));
+  }
   return page.evaluate(async () => {
     try {
       return await navigator.clipboard.readText();
@@ -123,7 +132,7 @@ await shot(timeline, "desktop-timeline-included");
 const timelineIncluded = await timeline.$$eval("[data-record]", (els) =>
   els.filter((el) => /Included/.test(el.textContent || "")).map((el) => el.getAttribute("data-record")),
 );
-check("include day selects every visible timeline stop", timelineIncluded.length >= 5, JSON.stringify(timelineIncluded));
+check("include day selects visits and leaves trips out", timelineIncluded.length >= 3 && !timelineIncluded.some((id) => /trip/.test(id)), JSON.stringify(timelineIncluded));
 await timeline.focus("[data-testid=editor]");
 await timeline.keyboard.type("Walked from home, then stopped without a place name.", { delay: 3 });
 const timelineCopied = await copiedHandoff(timeline);
@@ -192,7 +201,7 @@ await shot(mobileTimeline, "mobile-timeline-included");
 const mobileTimelineIncluded = await mobileTimeline.$$eval("[data-record]", (els) =>
   els.filter((el) => /Included/.test(el.textContent || "")).map((el) => el.getAttribute("data-record")),
 );
-check("mobile include day selects every visible timeline stop", mobileTimelineIncluded.length >= 5, JSON.stringify(mobileTimelineIncluded));
+check("mobile include day selects visits and leaves trips out", mobileTimelineIncluded.length >= 3 && !mobileTimelineIncluded.some((id) => /trip/.test(id)), JSON.stringify(mobileTimelineIncluded));
 await clickText(mobileTimeline, "Write");
 await mobileTimeline.focus("[data-testid=editor]");
 await mobileTimeline.keyboard.type("Phone Timeline scratch note.", { delay: 3 });
