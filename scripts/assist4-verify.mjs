@@ -46,14 +46,13 @@ async function copiedHandoff(page) {
       const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
       button?.click();
     });
-  await clickCopy();
-  await new Promise((r) => setTimeout(r, 250));
-  const needsName = await page.evaluate(
-    () => /Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
-  );
-  if (needsName) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     await clickCopy();
     await new Promise((r) => setTimeout(r, 250));
+    const blocked = await page.evaluate(
+      () => /Include remaining, then|Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
+    );
+    if (!blocked) break;
   }
   return page.evaluate(async () => {
     try {
@@ -159,6 +158,11 @@ const mobileHead = await mobile.evaluate(() => {
 check("mobile day header stays one line after confirm", (mobileHead.titleHeight ?? 99) < 32 && (mobileHead.copyHeight ?? 99) <= 44, JSON.stringify(mobileHead));
 await clickText(mobile, "Copy for Day One");
 await new Promise((r) => setTimeout(r, 250));
+const remainingAsk = await mobile.evaluate(() => document.querySelector(".notice")?.textContent || "");
+if (/Include remaining, then Copy for Day One/.test(remainingAsk)) {
+  await clickText(mobile, "Copy for Day One");
+  await new Promise((r) => setTimeout(r, 250));
+}
 const mobileCopied = await mobile.evaluate(async () => navigator.clipboard.readText());
 check("mobile copy after confirm keeps Paper Studio and voice note", mobileCopied.includes("Paper Studio") && /looked at both sketches/.test(mobileCopied), mobileCopied);
 await shot(mobile, "mobile-copied");

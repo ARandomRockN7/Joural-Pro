@@ -93,6 +93,9 @@ export function JournalApp() {
   const unnamedDownloadArmed = useRef(false);
   const unnamedCopyKey = useRef("");
   const unnamedHandoffKind = useRef<"copy" | "download">("copy");
+  const remainingCopyArmed = useRef(false);
+  const remainingDownloadArmed = useRef(false);
+  const remainingHandoffKey = useRef("");
   const [emptyHandoffAsk, setEmptyHandoffAsk] = useState<"copy" | "download">("copy");
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
@@ -588,6 +591,25 @@ export function JournalApp() {
     return unselectedCount ? `${include}, then ${next}.` : `Include items from the day, then ${next}.`;
   }
 
+  function guardRemainingHandoff(kind: "copy" | "download") {
+    const key = `${draft.selectedIds.join("|")}::${unselectedCount}`;
+    if (remainingHandoffKey.current !== key) {
+      remainingHandoffKey.current = key;
+      remainingCopyArmed.current = false;
+      remainingDownloadArmed.current = false;
+    }
+    if (!selectedCount || !unselectedCount) return false;
+    const armed = kind === "copy" ? remainingCopyArmed : remainingDownloadArmed;
+    if (armed.current) return false;
+    armed.current = true;
+    setCopied(false);
+    focusIncludeDay();
+    const next = kind === "copy" ? "Copy for Day One" : "Download Markdown";
+    const again = kind === "copy" ? "Again copies the included stops." : "Again downloads the included stops.";
+    setNotice(`Include remaining, then ${next}. ${again}`);
+    return true;
+  }
+
   function focusIncludeDay() {
     setMobilePane("timeline");
     window.setTimeout(() => {
@@ -604,6 +626,7 @@ export function JournalApp() {
       focusIncludeDay();
       return;
     }
+    if (guardRemainingHandoff("download")) return;
     if (guardUnnamedHandoff("download")) return;
     download(exportSelected("markdown"), `${date}.md`);
     setNotice("Downloaded selected notes for Day One.");
@@ -616,6 +639,7 @@ export function JournalApp() {
       focusIncludeDay();
       return;
     }
+    if (guardRemainingHandoff("copy")) return;
     if (guardUnnamedHandoff("copy")) return;
     const text = exportSelected("markdown");
     try {

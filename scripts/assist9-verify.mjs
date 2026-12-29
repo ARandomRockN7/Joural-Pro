@@ -41,11 +41,19 @@ async function shot(page, name) {
 }
 
 async function copiedHandoff(page) {
-  await page.evaluate(() => {
-    const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
-    button?.click();
-  });
-  await new Promise((r) => setTimeout(r, 250));
+  const clickCopy = () =>
+    page.evaluate(() => {
+      const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
+      button?.click();
+    });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await clickCopy();
+    await new Promise((r) => setTimeout(r, 250));
+    const blocked = await page.evaluate(
+      () => /Include remaining, then|Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
+    );
+    if (!blocked) break;
+  }
   return page.evaluate(async () => {
     try {
       return await navigator.clipboard.readText();

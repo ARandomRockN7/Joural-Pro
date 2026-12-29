@@ -36,14 +36,13 @@ async function copiedHandoff(page) {
       const button = [...document.querySelectorAll("button")].find((item) => /Copy/.test(item.textContent || "") && item.getBoundingClientRect().height > 0);
       button?.click();
     });
-  await clickCopy();
-  await page.waitForFunction(() => /Copied|Copy failed|Name the unnamed visit/.test(document.body.textContent || ""), { timeout: 4000 }).catch(() => {});
-  const needsName = await page.evaluate(
-    () => /Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
-  );
-  if (needsName) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
     await clickCopy();
-    await page.waitForFunction(() => /Copied|Copy failed/.test(document.body.textContent || ""), { timeout: 4000 }).catch(() => {});
+    await page.waitForFunction(() => /Copied|Copy failed|Name the unnamed visit|Include remaining, then/.test(document.body.textContent || ""), { timeout: 4000 }).catch(() => {});
+    const blocked = await page.evaluate(
+      () => /Include remaining, then|Name the unnamed visit/.test(document.body.textContent || "") && !/Copied selected notes/.test(document.body.textContent || ""),
+    );
+    if (!blocked) break;
   }
   return page.evaluate(async () => {
     try {
