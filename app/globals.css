@@ -851,12 +851,12 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
     background: transparent;
     padding: 0;
   }
-  .card-scan { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .card-scan { grid-template-columns: minmax(0, 1fr) auto; }
   .card-scan .card-time { grid-column: 1; grid-row: 1; align-self: center; display: flex; flex-wrap: wrap; white-space: normal; }
-  .badge.card-time-badge { display: inline-block; grid-column: 2; grid-row: 1; align-self: center; }
+  .badge.card-time-badge { display: none; }
   .card-scan .card-main { grid-column: 1 / -1; grid-row: 2; }
-  .card.compact .card-actions { grid-column: 3; grid-row: 1; align-self: center; }
-  .card-title-row .badge { display: none; }
+  .card.compact .card-actions { grid-column: 2; grid-row: 1; align-self: center; }
+  .card-title-row .badge { display: inline-block; }
   .assoc.compact { padding: 8px; }
   .assoc-head { flex-wrap: wrap; }
   .assoc.compact .assoc-actions button { padding: 8px; min-height: 44px; font-size: 0.875rem; }
