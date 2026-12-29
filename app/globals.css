@@ -403,6 +403,18 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   min-width: 0;
 }
 .card.compact .badge { flex: none; }
+.card.unnamed .card-title-row {
+  flex-wrap: nowrap;
+}
+.card.unnamed .card-title-row h3 {
+  flex: 0 1 auto;
+}
+.card.compact .card-actions button.quiet {
+  border-color: transparent;
+  padding: 0.22rem 0.28rem;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
 .card-meta {
   margin: 0.08rem 0 0;
   color: var(--muted);
@@ -419,11 +431,6 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
 .day-include { margin: 0; flex: none; }
 .day-include button { padding: 0.26rem 0.6rem; font-size: 0.78rem; }
 .unnamed-prompt { margin-top: 0.35rem; }
-.card.compact .card-actions button.quiet {
-  padding: 0.22rem 0.4rem;
-  font-size: 0.72rem;
-  color: var(--muted);
-}
 .place-edit {
   display: flex;
   flex-direction: row;
