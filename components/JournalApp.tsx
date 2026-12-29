@@ -5,6 +5,15 @@ import { DEFAULT_SOURCES, FOLLOW_ON_SOURCES, describeDayState } from "@/lib/conn
 import { DAYONE_EXPORT_STATUS } from "@/lib/dayone";
 import { buildExport, REFLECTION_PROMPTS } from "@/lib/export";
 import { evidenceNote } from "@/lib/group";
+import {
+  cardWhen,
+  displayTitle,
+  durationLabel,
+  isGenericLabel,
+  isUnnamedVisit,
+  shortLabel,
+  typeLabel,
+} from "@/lib/labels";
 import { parseIcs } from "@/lib/import/ics";
 import { parseNormalizedJson, looksLikeNormalizedJson } from "@/lib/import/json";
 import { recordFromPhotoMeta } from "@/lib/import/photo-meta";
@@ -22,7 +31,6 @@ import {
   addCalendarDays,
   deviceLocalDate,
   deviceTimeZone,
-  formatLocalClock,
   formatLocalTime,
   formatOffset,
   offsetMinutes,
@@ -78,6 +86,7 @@ export function JournalApp() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [samplesOpen, setSamplesOpen] = useState(false);
   const [worldOpen, setWorldOpen] = useState(false);
+  const [worldExpanded, setWorldExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [worldEvents, setWorldEvents] = useState<{
     status: "idle" | "loading" | "ready" | "error";
@@ -440,7 +449,14 @@ export function JournalApp() {
     snapshot();
     setDraft((current) => ({
       ...current,
-      corrections: [...current.corrections.filter((item) => item.recordId !== id), { recordId: id, place }],
+      corrections: [
+        ...current.corrections.filter((item) => item.recordId !== id),
+        {
+          recordId: id,
+          place,
+          title: isGenericLabel(current.records.find((record) => record.id === id)?.title) ? place : undefined,
+        },
+      ],
     }));
   }
 
@@ -576,8 +592,9 @@ export function JournalApp() {
   );
   const showOffset = offsetKeys.size > 1 || timeline.some((record) => record.missingOffset);
   const showStatus = Boolean(importError) || loading || dayState.kind === "unavailable" || dayState.kind === "partial";
-  const visibleWorldEvents = worldOpen ? worldEvents.events : worldEvents.events.slice(0, 4);
+  const visibleWorldEvents = worldExpanded ? worldEvents.events : worldEvents.events.slice(0, 4);
   const selectedCount = draft.selectedIds.length;
+  const selectedRecords = day.dayRecords.filter((record) => draft.selectedIds.includes(record.id) && !record.hidden);
 
   return (
     <div
@@ -715,7 +732,7 @@ export function JournalApp() {
             {preview.map((record) => (
               <div className="preview-row" key={record.fingerprint}>
                 <span className="badge">{typeLabel(record)}</span>
-                <span>{shortLabel(record)}</span>
+                <span>{displayTitle(record)}</span>
                 <span className="quiet-meta">
                   {record.allDayDate ? "All day" : recordInstant(record) ? formatLocalTime(recordInstant(record)!, timeZone) : "Time needs clarification"}
                 </span>
@@ -744,18 +761,78 @@ export function JournalApp() {
         <section className="pane timeline-pane" data-pane="timeline" hidden={mobilePane !== "timeline"}>
           <div className="pane-head">
             <h2>This day</h2>
-            {hasDay ? (
-              <div className="pane-handoff">
-                <span className="quiet-meta">{selectedCount} selected</span>
-                <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
-              </div>
-            ) : null}
+            <div className="pane-tools">
+              <button
+                type="button"
+                className={`world-toggle${worldOpen ? " open" : ""}`}
+                data-testid="world-events-toggle"
+                onClick={() => setWorldOpen((open) => !open)}
+              >
+                World events{worldEvents.events.length ? ` · ${worldEvents.events.length}` : ""}
+              </button>
+              {hasDay ? (
+                <div className="pane-handoff">
+                  {selectedCount ? <span className="quiet-meta">{selectedCount} included</span> : null}
+                  <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
+                </div>
+              ) : null}
+            </div>
           </div>
           {places.length ? (
             <div className="place-chips" data-testid="place-chips">
               {places.map((place) => (
                 <span className="place-chip" key={place}>{place}</span>
               ))}
+            </div>
+          ) : null}
+          {day.associations.map((association) => (
+            <article className={`assoc compact${association.kind === "confirmed" ? " confirmed" : ""}`} key={association.id} data-association={association.id}>
+              <div className="assoc-copy">
+                <strong>{association.kind === "confirmed" ? "Grouped" : "Nearby"}</strong>
+                <span className="quiet-meta">
+                  {association.recordIds
+                    .map((id) => shortLabel(day.dayRecords.find((record) => record.id === id)))
+                    .join(" · ")}
+                </span>
+              </div>
+              <div className="assoc-actions">
+                {association.kind !== "confirmed" ? (
+                  <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
+                ) : null}
+                <button onClick={() => rejectAssociation(association.id)}>Reject association</button>
+              </div>
+            </article>
+          ))}
+          {worldOpen ? (
+            <div className="world-events" data-testid="world-events">
+              <h3>World events</h3>
+              <p className="quiet-meta">Public Wikipedia events. Not a record of your day.</p>
+              {worldEvents.status === "loading" ? <p className="quiet-meta">Loading public events…</p> : null}
+              {worldEvents.status === "error" ? <p className="issue">{worldEvents.message || "World events could not be loaded for this date."}</p> : null}
+              {worldEvents.status === "ready" && worldEvents.events.length === 0 ? (
+                <p className="quiet-meta">{worldEvents.message || "No public events were listed for this date."}</p>
+              ) : null}
+              {visibleWorldEvents.length ? (
+                <ul>
+                  {visibleWorldEvents.map((event) => (
+                    <li key={event.text}>
+                      {event.text}
+                      {event.sources.length ? <span className="quiet-meta"> {event.sources.join("; ")}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {worldEvents.events.length > 4 ? (
+                <button type="button" className="text-btn" onClick={() => setWorldExpanded((open) => !open)}>
+                  {worldExpanded ? "Show fewer events" : `Show all ${worldEvents.events.length} events`}
+                </button>
+              ) : null}
+              {worldEvents.pageUrl ? (
+                <p className="quiet-meta">
+                  <a href={worldEvents.pageUrl} target="_blank" rel="noreferrer">Wikipedia current events</a>
+                  {" · "}CC BY-SA
+                </p>
+              ) : null}
             </div>
           ) : null}
           {photos.length ? (
@@ -787,47 +864,55 @@ export function JournalApp() {
               const gap = prev && instant && recordInstant(prev) && instant.getTime() - recordInstant(prev)!.getTime() > 2 * 3600000;
               const included = draft.selectedIds.includes(record.id);
               const note = evidenceNote(record);
-              const title = labelFor(record);
+              const title = displayTitle(record);
+              const unnamed = isUnnamedVisit(record);
+              const duration = durationLabel(record);
               const showPlace = Boolean(record.place || record.type === "visit" || record.type === "trip");
-              const placeRepeatsTitle = Boolean(record.place && record.place === title);
+              const placeRepeatsTitle = Boolean(record.place && (record.place === title || record.place === record.title));
               return (
                 <div key={record.id}>
                   {gap ? <div className="gap">Later</div> : null}
                   <div className="event">
                     <div className="rail" aria-hidden="true" />
-                    <article className={`card${included ? " included" : ""}`} data-record={record.id}>
-                      <div className="card-top">
-                        <span className="card-time">
-                          {cardTime(record, timeZone, showOffset)}
-                        </span>
-                        <span className="badge">{typeLabel(record)}</span>
-                      </div>
-                      <h3>{title}</h3>
-                      {record.type === "voice" && record.text ? <p className="quote">{record.text}</p> : null}
-                      {note ? <p className="note">{note}</p> : null}
-                      {showPlace ? (
-                        editingPlace === record.id ? (
-                          <label>
-                            Place
-                            <input
-                              autoFocus
-                              value={record.place || ""}
-                              onChange={(event) => correctPlace(record.id, event.target.value)}
-                              onBlur={() => setEditingPlace(null)}
-                            />
-                          </label>
-                        ) : (
-                          <p className="place-line">
-                            <span>{placeRepeatsTitle ? "" : record.place || "Add a place label"}</span>
-                            <button type="button" className="text-btn" onClick={() => setEditingPlace(record.id)}>
-                              {record.place ? "Edit place" : "Add place"}
-                            </button>
-                          </p>
-                        )
-                      ) : null}
-                      <div className="card-actions">
-                        <button className={included ? "included-btn" : ""} onClick={() => includeRecord(record.id)}>{included ? "Included" : "Include"}</button>
-                        <button onClick={() => hideRecord(record.id)}>Hide</button>
+                    <article className={`card compact${included ? " included" : ""}${unnamed ? " unnamed" : ""}`} data-record={record.id}>
+                      <div className="card-scan">
+                        <span className="card-time">{cardWhen(record, timeZone, showOffset)}</span>
+                        <div className="card-main">
+                          <div className="card-title-row">
+                            <h3>{title}</h3>
+                            <span className="badge">{typeLabel(record)}</span>
+                          </div>
+                          {record.type === "voice" && record.text ? <p className="quote">{record.text}</p> : null}
+                          {note ? <p className="note">{note}</p> : null}
+                          {(unnamed || record.type === "trip") && duration ? (
+                            <p className="card-meta">{duration}</p>
+                          ) : showPlace && !placeRepeatsTitle && !unnamed ? (
+                            <p className="card-meta">{record.place}</p>
+                          ) : null}
+                          {showPlace ? (
+                            editingPlace === record.id || unnamed ? (
+                              <label className="place-edit">
+                                {unnamed ? "Name this place" : "Place"}
+                                <input
+                                  autoFocus={editingPlace === record.id}
+                                  value={isGenericLabel(record.place) ? "" : record.place || ""}
+                                  placeholder={unnamed ? "Studio, cafe, home…" : "Place"}
+                                  onFocus={() => setEditingPlace(record.id)}
+                                  onChange={(event) => correctPlace(record.id, event.target.value)}
+                                  onBlur={() => setEditingPlace(null)}
+                                />
+                              </label>
+                            ) : (
+                              <button type="button" className="text-btn" onClick={() => setEditingPlace(record.id)}>
+                                Edit place
+                              </button>
+                            )
+                          ) : null}
+                        </div>
+                        <div className="card-actions">
+                          <button className={included ? "included-btn" : ""} onClick={() => includeRecord(record.id)}>{included ? "Included" : "Include"}</button>
+                          <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
+                        </div>
                       </div>
                     </article>
                   </div>
@@ -837,31 +922,17 @@ export function JournalApp() {
             {cancelledRecords.map((record) => (
               <article className="card cancelled context" key={record.id} data-record={record.id}>
                 <div className="meta">Supporting context · Cancelled plan</div>
-                <h3>{labelFor(record)}</h3>
+                <h3>{displayTitle(record)}</h3>
                 <p className="note">{evidenceNote(record)}</p>
               </article>
             ))}
           </div>
-          {day.associations.map((association) => (
-            <article className="assoc" key={association.id} data-association={association.id}>
-              <strong>{association.kind === "confirmed" ? "Confirmed grouping" : "Suggested grouping"}</strong>
-              <p className="quiet-meta">
-                {association.recordIds
-                  .map((id) => shortLabel(day.dayRecords.find((record) => record.id === id)))
-                  .join(" · ")}
-              </p>
-              <div className="assoc-actions">
-                <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
-                <button onClick={() => rejectAssociation(association.id)}>Reject association</button>
-              </div>
-            </article>
-          ))}
           {hiddenRecords.length ? (
             <div className="hidden-list">
               <h3>Hidden from this day</h3>
               {hiddenRecords.map((record) => (
                 <div className="hidden-row" key={record.id}>
-                  <span>{labelFor(record)}</span>
+                  <span>{displayTitle(record)}</span>
                   <button onClick={() => showRecord(record.id)}>Show</button>
                 </div>
               ))}
@@ -891,43 +962,22 @@ export function JournalApp() {
               </div>
             </details>
           ) : null}
-          <div className="world-events" data-testid="world-events">
-            <h3>World events</h3>
-            <p className="quiet-meta">Public Wikipedia events. Not a record of your day.</p>
-            {worldEvents.status === "loading" ? <p className="quiet-meta">Loading public events…</p> : null}
-            {worldEvents.status === "error" ? <p className="issue">{worldEvents.message || "World events could not be loaded for this date."}</p> : null}
-            {worldEvents.status === "ready" && worldEvents.events.length === 0 ? (
-              <p className="quiet-meta">{worldEvents.message || "No public events were listed for this date."}</p>
-            ) : null}
-            {visibleWorldEvents.length ? (
-              <ul>
-                {visibleWorldEvents.map((event) => (
-                  <li key={event.text}>
-                    {event.text}
-                    {event.sources.length ? <span className="quiet-meta"> {event.sources.join("; ")}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {worldEvents.events.length > 4 ? (
-              <button type="button" className="text-btn" onClick={() => setWorldOpen((open) => !open)}>
-                {worldOpen ? "Show fewer events" : `Show all ${worldEvents.events.length} events`}
-              </button>
-            ) : null}
-            {worldEvents.pageUrl ? (
-              <p className="quiet-meta">
-                <a href={worldEvents.pageUrl} target="_blank" rel="noreferrer">Wikipedia current events</a>
-                {" · "}CC BY-SA
-              </p>
-            ) : null}
-          </div>
         </section>
 
         <section className="pane write-pane editor" data-pane="write" hidden={mobilePane !== "write"}>
           <div className="export-panel handoff-bar">
             <div>
               <strong>Handoff for Day One</strong>
-              <p className="quiet-meta">{selectedCount} selected. Only included items leave the app.</p>
+              {selectedRecords.length ? (
+                <ul className="handoff-included">
+                  {selectedRecords.map((record) => (
+                    <li key={record.id}>{shortLabel(record)}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="quiet-meta">Include items from the day, then copy.</p>
+              )}
+              {draft.body.trim() ? <p className="quiet-meta">Scratch notes included.</p> : null}
             </div>
             <div className="export-actions">
               <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy"}</button>
@@ -943,8 +993,7 @@ export function JournalApp() {
             {exportText ? <pre data-testid="export-preview">{exportText}</pre> : null}
           </div>
           <div className="pane-head">
-            <h2>Write</h2>
-            <span className="quiet-meta">Scratch notes, not the journal</span>
+            <h2>Scratch notes</h2>
           </div>
           <div className="write-actions">
             <button onClick={() => void startMic()}>Record</button>
@@ -961,7 +1010,6 @@ export function JournalApp() {
           />
           <p className={`mic-state${micState === "Microphone idle" ? " idle" : ""}`} data-testid="mic-state">{micNote}</p>
           <label className="editor-block primary-write">
-            Scratch notes
             <textarea
               data-testid="editor"
               value={draft.body}
@@ -975,10 +1023,12 @@ export function JournalApp() {
               placeholder="Jot what you want Day One to remember. First person stays yours."
             />
           </label>
-          <label className="outline editor-block">
-            Selected outline
-            <textarea value={draft.outline} onChange={(event) => setDraft((current) => ({ ...current, outline: event.target.value }))} />
-          </label>
+          <details className="details-quiet">
+            <summary>Selected outline</summary>
+            <label className="outline editor-block">
+              <textarea value={draft.outline} onChange={(event) => setDraft((current) => ({ ...current, outline: event.target.value }))} />
+            </label>
+          </details>
           {draft.originalDictation && draft.cleanedDictation ? (
             <div className="compare">
               <div className="card"><strong>Original</strong><p>{draft.originalDictation}</p></div>
@@ -1014,39 +1064,6 @@ export function JournalApp() {
   );
 }
 
-function cardTime(record: JournalRecord, timeZone: string, showOffset: boolean): string {
-  if (record.allDayDate) return "All day";
-  const instant = recordInstant(record);
-  if (!instant) return "Time needs clarification";
-  const clock = formatLocalClock(instant, timeZone);
-  if (showOffset || record.missingOffset) {
-    return `${clock} · ${formatOffset(offsetMinutes(instant, timeZone))}`;
-  }
-  return clock;
-}
-
-function labelFor(record?: JournalRecord): string {
-  if (!record) return "Item";
-  if (record.type === "voice") return record.title || "Voice note";
-  return record.title || record.caption || record.text || record.place || record.mediaName || record.id;
-}
-
-function shortLabel(record?: JournalRecord): string {
-  if (!record) return "Item";
-  if (record.type === "voice") return "Voice note";
-  return record.title || record.caption || record.place || record.mediaName || typeLabel(record);
-}
-
-function typeLabel(record: JournalRecord): string {
-  if (record.type === "calendar") return record.cancelled ? "Cancelled plan" : "Plan";
-  if (record.type === "visit") return "Visit";
-  if (record.type === "trip") return "Trip";
-  if (record.type === "photo") return "Photo";
-  if (record.type === "voice") return "Voice";
-  if (record.type === "task") return record.status === "completed" ? "Completed task" : "Planned task";
-  if (record.type === "audio") return "Audio";
-  return "Note";
-}
 
 async function readPhoto(file: File) {
   try {

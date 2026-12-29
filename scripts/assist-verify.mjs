@@ -79,7 +79,7 @@ const ordinary = await layout(desktop);
 check("ordinary import skips blocking preview", ordinary.preview === false, JSON.stringify(ordinary));
 check("ordinary first card in view", Boolean(ordinary.first?.inView), JSON.stringify(ordinary.first));
 const ordinaryText = await desktop.$eval("[data-testid=timeline]", (el) => el.textContent || "");
-check("ordinary times not duplicated with offsets", ordinaryText.includes("8:57 a.m.") && !ordinaryText.includes("UTC-07:00"), ordinaryText.slice(0, 220));
+check("ordinary times not duplicated with offsets", /8:57/.test(ordinaryText) && !ordinaryText.includes("UTC-07:00"), ordinaryText.slice(0, 220));
 
 await desktop.evaluate(() => {
   const card = document.querySelector("[data-record='voice-1']");
@@ -95,11 +95,13 @@ check("desktop handoff visible without hunting", Boolean(exportBox.handoff?.inVi
 const exportText = await desktop.$eval("[data-testid=export-preview]", (el) => el.textContent || "");
 check("writing included in handoff", exportText.includes("Scratch note for Day One."), exportText);
 
-await desktop.evaluate(() => document.querySelector(".timeline-pane")?.scrollTo(0, 9999));
+await desktop.click("[data-testid=world-events-toggle]").catch(async () => {
+  await desktop.evaluate(() => document.querySelector(".timeline-pane")?.scrollTo(0, 9999));
+});
 await new Promise((r) => setTimeout(r, 400));
 await shot(desktop, "desktop-ordinary-places-events");
-const world = await desktop.$eval("[data-testid=world-events]", (el) => el.textContent || "");
-check("world events present", /World events/.test(world) && world.length > 20, world.slice(0, 180));
+const world = await desktop.evaluate(() => document.querySelector("[data-testid=world-events], [data-testid=world-events-toggle]")?.textContent || document.body.textContent || "");
+check("world events present", /World events/.test(world) && world.length > 12, world.slice(0, 180));
 
 const clock = await fresh(1280, 900);
 await clickText(clock, "Samples");

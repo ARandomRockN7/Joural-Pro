@@ -99,6 +99,20 @@ describe("1. Reconstruct a normal day", () => {
       format: "markdown",
     });
     expect(exported).toContain(cleaned);
+    expect(exported).toContain("June 18, 2026");
+    const withVisit = buildExport(
+      { ...draft, selectedIds: ["visit-1", "voice-1"] },
+      {
+        includeIds: ["visit-1", "voice-1"],
+        includeMedia: false,
+        includeCoordinates: false,
+        includeSourceIds: false,
+        format: "markdown",
+      },
+    );
+    expect(withVisit).toContain(cleaned);
+    expect(withVisit).toContain("Paper Studio");
+    expect(withVisit).toContain("8:57");
     const leaked = exportContainsForbidden(exported, [
       "Two pencil sketches",
       "Paper Studio",

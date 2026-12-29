@@ -142,7 +142,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.4rem;
 }
 .place-chip {
   border: 1px solid var(--line);
@@ -219,12 +219,41 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   justify-content: space-between;
   gap: 0.6rem;
   align-items: center;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.4rem;
 }
-.pane-handoff {
+.pane-tools, .pane-handoff {
   display: flex;
   gap: 0.45rem;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.world-toggle {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.28rem 0.65rem;
+  font-size: 0.78rem;
+}
+.world-toggle.open {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.handoff-included {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+.handoff-included li {
+  border: 1px solid var(--line);
+  background: #fbf7f0;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
 }
 
 .thumbs {
@@ -312,6 +341,44 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   box-shadow: var(--shadow);
   margin-bottom: 0.5rem;
 }
+.card.compact {
+  padding: 0.42rem 0.62rem;
+  margin-bottom: 0.38rem;
+  box-shadow: none;
+}
+.card-scan {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: 0.28rem 0.55rem;
+  align-items: start;
+}
+.card-main { min-width: 0; }
+.card-title-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+.card-meta {
+  margin: 0.08rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.place-edit {
+  margin-top: 0.28rem;
+}
+.place-edit input { width: 100%; }
+.card.compact .card-actions {
+  margin-top: 0;
+  flex-direction: row;
+  align-items: center;
+}
+.card.compact .card-actions button {
+  padding: 0.28rem 0.5rem;
+  font-size: 0.78rem;
+}
+.card.compact h3 { margin: 0; font-size: 0.98rem; }
+.card.unnamed { border-style: dashed; }
 .card.included { border-color: #c98468; background: #fff8f3; }
 .card.cancelled, .card.context {
   opacity: 0.88;
@@ -326,9 +393,10 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
 }
 .card-time {
   font-variant-numeric: tabular-nums;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--ink);
   font-weight: 600;
+  white-space: nowrap;
 }
 .badge {
   display: inline-block;
@@ -392,6 +460,25 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   border-radius: 14px;
   padding: 0.6rem 0.8rem;
 }
+.assoc.compact {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.55rem;
+  align-items: center;
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.6rem;
+}
+.assoc.compact .assoc-copy {
+  min-width: 0;
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+.assoc.compact .quiet-meta {
+  margin: 0;
+}
+.assoc.compact .assoc-actions { margin-top: 0; flex: none; }
+.assoc.confirmed { background: #eef5ef; }
 .assoc strong { font-family: var(--serif); }
 .empty-state, .error-state {
   background: var(--panel);
@@ -514,8 +601,28 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .preview-row { grid-template-columns: auto 1fr; }
   .preview-row .quiet-meta { grid-column: 2; }
   .primary-write textarea { min-height: 120px; }
-  .pane-head { align-items: start; }
-  .pane-handoff { flex-wrap: wrap; justify-content: flex-end; }
+  .pane-head { align-items: center; flex-wrap: nowrap; }
+  .pane-tools { flex-wrap: nowrap; justify-content: flex-end; }
+  .pane-handoff { flex-wrap: nowrap; }
+  .card-scan { grid-template-columns: minmax(0, 1fr) auto; }
+  .card-scan .card-time { grid-column: 1; grid-row: 1; }
+  .card-scan .card-main { grid-column: 1; grid-row: 2; }
+  .card.compact .card-actions { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+  .assoc.compact {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 0.32rem 0.5rem;
+  }
+  .assoc.compact .assoc-copy { min-width: 0; }
+  .assoc.compact .quiet-meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .assoc.compact .assoc-actions { flex: none; }
+  .assoc.compact .assoc-actions button { padding: 0.28rem 0.45rem; font-size: 0.76rem; }
+  .place-chips { margin-bottom: 0.28rem; }
+  .world-toggle { padding: 0.22rem 0.5rem; }
   .mobile-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;

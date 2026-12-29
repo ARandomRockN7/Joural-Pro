@@ -17,8 +17,8 @@ Open `http://127.0.0.1:3000`. No separate backend process is required beyond the
 1. Pick a date and time zone. Defaults follow the device, and can be changed for travel.
 2. Import a phone Timeline export, calendar, photos, or notes. Samples stay available for a dry run.
 3. Uncertain timestamps stay flagged for review. Recognized imports go straight onto the day.
-4. Include only the items that should go to Day One.
-5. Copy or download Markdown. Session and cloud drafts remain available.
+4. Include only the items that should go to Day One. Name any Timeline visit that arrived without a place.
+5. Copy or download Markdown. The handoff keeps the scratch notes and the included items. Session and cloud drafts remain available.
 
 Demo samples live in `samples/` and `public/samples/`. They are synthetic and stay separate from personal imports.
 
