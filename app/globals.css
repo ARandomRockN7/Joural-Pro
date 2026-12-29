@@ -805,6 +805,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .timeline-pane .place-chip { white-space: nowrap; }
   .timeline-pane.naming-ask .place-chips { display: none; }
   .timeline-pane .day-include { order: 3; }
+  .timeline-pane .day-include button { padding: 8px; white-space: nowrap; }
   .timeline-pane .pane-handoff {
     order: 4;
     flex: 1 0 100%;
