@@ -406,6 +406,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   margin: 0 0 8px;
   padding: 8px;
 }
+.write-hidden { display: none; }
 .places h3, .hidden-list h3, .world-events h3 { margin: 0 0 8px; font-size: 1rem; }
 .world-events ul { margin: 8px 0 8px 16px; padding: 0; }
 .world-events li { margin: 8px 0; font-size: 0.875rem; line-height: 1.35; }
@@ -819,6 +820,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   }
   .timeline-pane .pane-handoff button { width: 100%; }
   .timeline-pane .hidden-list { order: 5; }
+  .write-hidden { display: block; margin: 0 0 16px; }
   .timeline-pane .assoc { order: 6; }
   .timeline-pane .thumbs { order: 7; }
   .timeline-pane .empty-state,

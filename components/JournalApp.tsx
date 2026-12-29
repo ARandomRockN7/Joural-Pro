@@ -1306,6 +1306,17 @@ export function JournalApp() {
             </details>
             {exportText ? <pre data-testid="export-preview">{exportText}</pre> : null}
           </div>
+          {hiddenRecords.length ? (
+            <div className="hidden-list compact write-hidden">
+              <h3>Hidden from this day</h3>
+              {hiddenRecords.map((record) => (
+                <div className="hidden-row" key={record.id}>
+                  <span>{displayTitle(record)}</span>
+                  <button onClick={() => showRecord(record.id)}>Show</button>
+                </div>
+              ))}
+            </div>
+          ) : null}
           <div className="pane-head">
             <h2>Scratch notes</h2>
           </div>
