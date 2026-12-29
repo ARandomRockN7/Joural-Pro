@@ -1056,7 +1056,13 @@ export function JournalApp() {
                           ) : null}
                         </div>
                         <div className="card-actions">
-                          <button className={included ? "included-btn" : ""} onClick={() => includeRecord(record.id)}>{included ? "Included" : "Include"}</button>
+                          <button
+                            className={included ? "included-btn" : ""}
+                            aria-pressed={included}
+                            onClick={() => includeRecord(record.id)}
+                          >
+                            {included ? "Included" : "Include"}
+                          </button>
                           <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
                         </div>
                       </div>
