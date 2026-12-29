@@ -351,6 +351,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   border-color: var(--accent);
   color: var(--accent);
 }
+.world-toggle-foot { display: none; }
 .handoff-included {
   display: flex;
   flex-wrap: wrap;
@@ -774,21 +775,61 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .pane-handoff { flex-wrap: wrap; }
   .pane-handoff .quiet-meta { display: none; }
   .pane-handoff button { padding: 8px; min-height: 44px; font-size: 0.875rem; }
-  .timeline-pane .pane-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+  .timeline-pane {
+    display: flex;
+    flex-direction: column;
+  }
+  .timeline-pane .day-lead {
+    order: 1;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    margin-bottom: 8px;
   }
+  .timeline-pane .pane-head {
+    display: contents;
+  }
+  .timeline-pane .pane-head h2 { order: 1; margin: 0; }
   .timeline-pane .pane-tools { display: contents; }
-  .timeline-pane .world-toggle { justify-self: end; }
+  .timeline-pane .world-toggle-head { display: none; }
+  .timeline-pane .place-bar { display: contents; }
+  .timeline-pane .place-bar-gap { display: none; }
+  .timeline-pane .place-chips {
+    order: 2;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    margin: 0;
+  }
+  .timeline-pane .place-chip { white-space: nowrap; }
+  .timeline-pane .day-include { order: 3; }
   .timeline-pane .pane-handoff {
-    grid-column: 1 / -1;
+    order: 4;
+    flex: 1 0 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
   .timeline-pane .pane-handoff button { width: 100%; }
+  .timeline-pane .hidden-list { order: 5; }
+  .timeline-pane .assoc { order: 6; }
+  .timeline-pane .thumbs { order: 7; }
+  .timeline-pane .empty-state,
+  .timeline-pane .error-state { order: 8; }
+  .timeline-pane .timeline { order: 9; }
+  .timeline-pane .world-events { order: 10; }
+  .timeline-pane .world-toggle-foot {
+    display: block;
+    order: 11;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .timeline-pane .places-extra { order: 12; }
+  .assoc.compact .assoc-chip {
+    border: 0;
+    background: transparent;
+    padding: 0;
+  }
   .card-scan { grid-template-columns: minmax(0, 1fr) auto auto; }
   .card-scan .card-time { grid-column: 1; grid-row: 1; align-self: center; }
   .badge.card-time-badge { display: inline-block; grid-column: 2; grid-row: 1; align-self: center; }

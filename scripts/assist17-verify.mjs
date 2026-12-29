@@ -50,7 +50,8 @@ async function header(page) {
   return page.evaluate(() => {
     const head = document.querySelector(".timeline-pane .pane-head");
     const title = document.querySelector(".timeline-pane .pane-head h2");
-    const world = document.querySelector(".timeline-pane .world-toggle");
+    const world = [...document.querySelectorAll(".timeline-pane .world-toggle")].find((button) => button.getBoundingClientRect().height > 0);
+    const include = document.querySelector("[data-include-day], .day-include button");
     const copy = [...document.querySelectorAll(".timeline-pane .pane-handoff button")].find((b) => /Copy for Day One|Copied/.test(b.textContent || ""));
     const download = [...document.querySelectorAll(".timeline-pane .pane-handoff button")].find((b) => (b.textContent || "").trim() === "Download Markdown");
     const box = (el) => {
@@ -61,6 +62,8 @@ async function header(page) {
       headHeight: head ? Math.round(head.getBoundingClientRect().height) : null,
       title: box(title),
       world: box(world),
+      include: box(include),
+      firstCardTop: Math.round(document.querySelector("[data-record]")?.getBoundingClientRect().top || 0),
       copy: box(copy),
       download: box(download),
       copyText: copy?.textContent || "",
@@ -77,12 +80,12 @@ await new Promise((r) => setTimeout(r, 600));
 await clickText(mobile, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 const mobileHeader = await header(mobile);
-const sameTitleRow = mobileHeader.title && mobileHeader.world && mobileHeader.title.top < mobileHeader.world.top + mobileHeader.world.height && mobileHeader.world.top < mobileHeader.title.top + mobileHeader.title.height;
 const sameHandoffRow = mobileHeader.copy && mobileHeader.download && Math.abs(mobileHeader.copy.top - mobileHeader.download.top) <= 4;
 const handoffBelowTitle = mobileHeader.copy && mobileHeader.title && mobileHeader.copy.top >= mobileHeader.title.top + mobileHeader.title.height - 2;
+const worldReachable = Boolean(mobileHeader.world && mobileHeader.world.height >= 44);
 check(
-  "mobile Timeline keeps This day with World events and both handoff buttons on the next row",
-  sameTitleRow && sameHandoffRow && handoffBelowTitle && (mobileHeader.headHeight ?? 999) <= 110 && !mobileHeader.overflowX && mobileHeader.copyText === "Copy for Day One",
+  "mobile Timeline keeps This day above both handoff buttons and World events reachable",
+  sameHandoffRow && handoffBelowTitle && worldReachable && (mobileHeader.firstCardTop ?? 999) < 420 && !mobileHeader.overflowX && mobileHeader.copyText === "Copy for Day One",
   JSON.stringify(mobileHeader),
 );
 await shot(mobile, "mobile-timeline-included");

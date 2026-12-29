@@ -904,12 +904,13 @@ export function JournalApp() {
 
       <div className="workspace">
         <section className="pane timeline-pane" data-pane="timeline" hidden={mobilePane !== "timeline"}>
+          <div className="day-lead">
           <div className="pane-head">
             <h2>This day</h2>
             <div className="pane-tools">
               <button
                 type="button"
-                className={`world-toggle${worldOpen ? " open" : ""}`}
+                className={`world-toggle world-toggle-head${worldOpen ? " open" : ""}`}
                 data-testid="world-events-toggle"
                 onClick={() => setWorldOpen((open) => !open)}
               >
@@ -953,7 +954,7 @@ export function JournalApp() {
                     )
                   ))}
                 </div>
-              ) : <span />}
+              ) : <span className="place-bar-gap" />}
               {unselectedCount ? (
                 <div className="day-include">
                   <button type="button" className="primary" data-include-day onClick={includeDay}>
@@ -969,6 +970,7 @@ export function JournalApp() {
               ) : null}
             </div>
           ) : null}
+          </div>
           {hiddenRecords.length ? (
             <div className="hidden-list compact">
               <h3>Hidden from this day</h3>
@@ -1161,6 +1163,13 @@ export function JournalApp() {
               </article>
             ))}
           </div>
+          <button
+            type="button"
+            className={`world-toggle world-toggle-foot${worldOpen ? " open" : ""}`}
+            onClick={() => setWorldOpen((open) => !open)}
+          >
+            World events{worldEvents.events.length ? ` · ${worldEvents.events.length}` : ""}
+          </button>
           {places.length ? (
             <details className="details-quiet places-extra">
               <summary>Map and place counts</summary>
