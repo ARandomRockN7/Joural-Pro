@@ -82,7 +82,7 @@ const desktopCopyAfterDownload = await notice(desktopDownloadThenCopy);
 const desktopCopyAfterDownloadClip = await clipboard(desktopDownloadThenCopy);
 check(
   "copy after a download prompt still asks to name the unnamed visit",
-  /Name the unnamed visit, then copy/.test(desktopCopyAfterDownload) && desktopCopyAfterDownloadClip === "",
+  /Name the unnamed visit, then Copy for Day One/.test(desktopCopyAfterDownload) && desktopCopyAfterDownloadClip === "",
   `${desktopCopyAfterDownload} | ${desktopCopyAfterDownloadClip}`,
 );
 await shot(desktopDownloadThenCopy, "desktop-download-then-copy-asks");
@@ -102,7 +102,7 @@ await new Promise((r) => setTimeout(r, 280));
 const desktopCopyAsk = await notice(desktopCopyThenDownload);
 check(
   "first desktop copy still asks to name the unnamed visit",
-  /Name the unnamed visit, then copy/.test(desktopCopyAsk),
+  /Name the unnamed visit, then Copy for Day One/.test(desktopCopyAsk),
   desktopCopyAsk,
 );
 await clickText(desktopCopyThenDownload, "Download Markdown");
@@ -169,7 +169,7 @@ await new Promise((r) => setTimeout(r, 280));
 const mobileDownloadAsk = await notice(mobile);
 check(
   "first mobile download still asks to name the unnamed visit",
-  /Name the unnamed visit, then download/.test(mobileDownloadAsk),
+  /Name the unnamed visit, then Copy for Day One/.test(mobileDownloadAsk) && /Open Write/.test(mobileDownloadAsk),
   mobileDownloadAsk,
 );
 await clickText(mobile, "Timeline");
@@ -181,7 +181,7 @@ const mobileCopyAfterDownload = await notice(mobile);
 const mobileCopyAfterDownloadClip = await clipboard(mobile);
 check(
   "mobile copy after a download prompt still asks to name the unnamed visit",
-  /Name the unnamed visit, then copy/.test(mobileCopyAfterDownload) && mobileCopyAfterDownloadClip === "",
+  /Name the unnamed visit, then Copy for Day One/.test(mobileCopyAfterDownload) && mobileCopyAfterDownloadClip === "",
   `${mobileCopyAfterDownload} | ${mobileCopyAfterDownloadClip}`,
 );
 await shot(mobile, "mobile-download-then-copy-asks");

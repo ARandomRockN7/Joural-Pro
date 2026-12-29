@@ -104,7 +104,7 @@ const mobileFocus = await mobile.evaluate(() => ({
 }));
 check(
   "first mobile download asks to name the unnamed visit",
-  /Name the unnamed visit, then download/.test(mobileFirstNotice) && !/Downloaded selected notes/.test(mobileFirstNotice),
+  /Name the unnamed visit, then Copy for Day One/.test(mobileFirstNotice) && /Open Write/.test(mobileFirstNotice) && !/Downloaded selected notes/.test(mobileFirstNotice),
   mobileFirstNotice,
 );
 check("first mobile download returns to the unnamed name field", mobileFocus.pane === "timeline" && mobileFocus.focused, JSON.stringify(mobileFocus));

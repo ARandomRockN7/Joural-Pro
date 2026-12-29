@@ -571,13 +571,17 @@ export function JournalApp() {
     armed.current = true;
     setCopied(false);
     focusUnnamedVisit();
-    const verb = kind === "copy" ? "copy" : "download";
-    const again = kind === "copy" ? "Copy" : "Download";
-    setNotice(
-      unnamedIncluded.length === 1
-        ? `Name the unnamed visit, then ${verb}. ${again} again to keep Unnamed visit.`
-        : `Name the unnamed visits, then ${verb}. ${again} again to keep Unnamed visit.`,
-    );
+    const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
+    const visits = unnamedIncluded.length === 1 ? "visit" : "visits";
+    if (kind === "download" && phone) {
+      setNotice(
+        `Name the unnamed ${visits}, then Copy for Day One. Open Write to download again and keep Unnamed visit.`,
+      );
+      return true;
+    }
+    const next = kind === "copy" ? "Copy for Day One" : "download";
+    const again = kind === "copy" ? "Copy for Day One" : "Download Markdown";
+    setNotice(`Name the unnamed ${visits}, then ${next}. ${again} again to keep Unnamed visit.`);
     return true;
   }
 
