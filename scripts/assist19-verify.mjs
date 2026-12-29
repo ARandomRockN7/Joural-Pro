@@ -79,11 +79,11 @@ await mobile.evaluate(() => {
 });
 await new Promise((r) => setTimeout(r, 250));
 const leftOut = await associationState(mobile);
-check("leaving a grouped stop out brings Include grouped and Reject back", leftOut.includeGrouped && leftOut.reject, JSON.stringify(leftOut));
-await clickText(mobile, "Include grouped");
+check("leaving a grouped stop out keeps Grouped quiet", /Grouped/.test(leftOut.text) && !leftOut.includeGrouped && !leftOut.reject, JSON.stringify(leftOut));
+await clickText(mobile, "Include remaining");
 await new Promise((r) => setTimeout(r, 250));
 const regrouped = await associationState(mobile);
-check("including the grouped stops again quiets Reject", /Grouped/.test(regrouped.text) && !regrouped.reject && !regrouped.includeGrouped, JSON.stringify(regrouped));
+check("Include remaining puts the grouped stop back and keeps Grouped quiet", /Grouped/.test(regrouped.text) && !regrouped.reject && !regrouped.includeGrouped, JSON.stringify(regrouped));
 
 const rejectPage = await fresh(390, 844);
 await clickText(rejectPage, "Samples");

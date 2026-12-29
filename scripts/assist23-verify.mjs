@@ -90,7 +90,7 @@ await mobile.evaluate(() => {
 });
 await new Promise((r) => setTimeout(r, 250));
 const leftOut = await nearbyLook(mobile);
-check("Include grouped stays filled after a grouped stop is left out", leftOut.includeGrouped && leftOut.includeGroupedPrimary && leftOut.reject, JSON.stringify(leftOut));
+check("leaving a grouped stop out keeps Include remaining and quiets Grouped", leftOut.include === "Include remaining" && leftOut.includePrimary && !leftOut.includeGrouped && !leftOut.reject, JSON.stringify(leftOut));
 await shot(mobile, "mobile-left-out");
 
 const rejectPage = await fresh(390, 844);
