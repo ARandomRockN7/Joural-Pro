@@ -1167,7 +1167,7 @@ export function JournalApp() {
               ) : null}
             </div>
             <div className="export-actions">
-              <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy"}</button>
+              <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy for Day One"}</button>
               <button
                 onClick={() => {
                   if (!selectedRecords.length && !draft.body.trim()) {
