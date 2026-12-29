@@ -1225,11 +1225,16 @@ export function JournalApp() {
             <div>
               <strong>Handoff for Day One</strong>
               {selectedRecords.length ? (
-                <ul className="handoff-included">
-                  {selectedRecords.map((record) => (
-                    <li key={record.id}>{shortLabel(record)}</li>
-                  ))}
-                </ul>
+                <>
+                  <ul className="handoff-included">
+                    {selectedRecords.map((record) => (
+                      <li key={record.id}>{shortLabel(record)}</li>
+                    ))}
+                  </ul>
+                  {unselectedCount ? (
+                    <p className="quiet-meta">Include remaining, then {emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.</p>
+                  ) : null}
+                </>
               ) : (
                 <p className="quiet-meta">{unselectedCount ? `Include day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.` : `Include items from the day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.`}</p>
               )}

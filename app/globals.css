@@ -367,6 +367,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   padding: 8px;
   font-size: 0.875rem;
 }
+.handoff-included + .quiet-meta { margin: 8px 0 0; }
 
 .thumbs {
   display: flex;
