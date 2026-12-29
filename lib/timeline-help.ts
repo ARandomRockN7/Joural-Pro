@@ -1,6 +1,6 @@
 export const TIMELINE_EXPORT_HELP = {
   intro:
-    "Timeline lives on the phone. Google Maps on a computer cannot export it. Download the file on the phone, then import it here. Journal Pro filters that file to the selected day in this browser. Coordinates stay on this device and are not sent to Google.",
+    "Export Timeline on the phone, then choose that file here. This browser keeps only the selected day. Coordinates stay on this device.",
   iphone: [
     "On your iPhone or iPad, open the Google Maps app.",
     "Tap your profile picture or initial.",

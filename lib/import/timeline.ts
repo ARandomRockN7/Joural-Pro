@@ -89,7 +89,7 @@ export function parseTimelineExport(
     issues.push({
       code: "timeline_parsed",
       message:
-        "Timeline visits and trips for this day are shown as editable place labels. Coordinates stayed on this device and were not sent to Google. Phone exports usually have no place names, so edit the labels if needed.",
+        "Timeline visits for this day are on the timeline. Edit a place label if the export had no name.",
     });
   }
 

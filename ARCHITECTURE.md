@@ -7,8 +7,8 @@ flowchart LR
   preview --> filter[Browser day filter]
   filter --> timeline[Timeline and associations]
   window --> timeline
-  timeline --> writer[Editor and cleanup]
-  writer --> export[Selected text or Markdown]
+  timeline --> writer[Scratch notes and cleanup]
+  writer --> export[Selected handoff for Day One]
   writer --> session[Session draft]
   writer --> api[Private draft API]
   api --> db[(Postgres or local PGlite)]

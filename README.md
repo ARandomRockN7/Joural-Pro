@@ -1,6 +1,6 @@
 # Journal Pro
 
-Private day reconstruction and writing for Day One. This first release opens to a date, time zone, and chronological timeline, then lets you dictate or type what happened.
+Gather one day of context for Day One. Pick a date, pull in what happened, then copy or download the selected notes. The writing pane is a scratchpad, not the journal.
 
 ## Run
 
@@ -15,10 +15,10 @@ Open `http://127.0.0.1:3000`. No separate backend process is required beyond the
 ## First-release workflow
 
 1. Pick a date and time zone. Defaults follow the device, and can be changed for travel.
-2. Load the synthetic samples, or import local JSON, photos, an `.ics` file, a phone Timeline export, or pasted text.
-3. Review the import preview. Uncertain timestamps stay flagged.
-4. Include only the items that should appear in the entry.
-5. Save a session draft or a private cloud draft, then copy or download Markdown.
+2. Import a phone Timeline export, calendar, photos, or notes. Samples stay available for a dry run.
+3. Uncertain timestamps stay flagged for review. Recognized imports go straight onto the day.
+4. Include only the items that should go to Day One.
+5. Copy or download Markdown. Session and cloud drafts remain available.
 
 Demo samples live in `samples/` and `public/samples/`. They are synthetic and stay separate from personal imports.
 

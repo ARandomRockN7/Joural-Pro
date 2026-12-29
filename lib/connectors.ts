@@ -28,14 +28,14 @@ export function describeDayState(options: {
   if (options.recordCount === 0 && unavailable.length) {
     return {
       kind: "unavailable",
-      message: "A source is unavailable. This is not the same as a day with no records.",
+      message: "A source is unavailable. This is not an empty day.",
     };
   }
   if (options.recordCount === 0) {
     return { kind: "empty", message: "No records for this day." };
   }
   if (unavailable.length) {
-    return { kind: "partial", message: "Partial day: some sources are unavailable. Other records stay available." };
+    return { kind: "partial", message: "Partial day: some sources are unavailable." };
   }
   return { kind: "ready", message: "Timeline ready." };
 }

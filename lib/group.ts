@@ -42,35 +42,17 @@ export function suggestAssociations(records: JournalRecord[]): Association[] {
 }
 
 export function associationLabel(association: Association): string {
-  if (association.kind === "confirmed") return "Confirmed association";
+  if (association.kind === "confirmed") return "Confirmed grouping";
   if (association.kind === "direct") return "Direct evidence";
-  return "Suggested association — sources stay distinct";
+  return "Nearby records that may belong together";
 }
 
 export function evidenceNote(record: JournalRecord): string {
-  if (record.type === "calendar") {
-    return record.cancelled
-      ? "Cancelled plan. Available as supporting context only; not attendance."
-      : "Calendar event: a plan, not proof of attendance.";
-  }
-  if (record.type === "photo") {
-    return "Photo: nearby capture. It does not prove who was there or what occurred.";
-  }
-  if (record.type === "visit") {
-    return record.accuracy === "approximate"
-      ? "Visit estimate. Duration and place stay editable."
-      : "Visit record.";
-  }
-  if (record.type === "trip") {
-    return "Trip estimate from Timeline. The place label stays editable.";
+  if (record.type === "calendar" && record.cancelled) {
+    return "Cancelled. Context only.";
   }
   if (record.type === "task") {
-    return record.status === "completed" && record.completedAt
-      ? "Task completion with an explicit completion time."
-      : "Planned task. No completion evidence.";
+    return record.status === "completed" && record.completedAt ? "" : "No completion evidence.";
   }
-  if (record.type === "voice") {
-    return "Dictation in the writer's words.";
-  }
-  return "Source record.";
+  return "";
 }

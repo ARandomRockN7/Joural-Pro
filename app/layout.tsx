@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Journal Pro",
-  description: "Reconstruct one day, then write. Private by default.",
+  description: "Gather one day of context, then hand selected notes to Day One.",
   applicationName: "Journal Pro",
   manifest: "/manifest.webmanifest",
 };
