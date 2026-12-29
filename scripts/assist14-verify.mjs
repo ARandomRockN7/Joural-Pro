@@ -32,7 +32,9 @@ async function fresh(width, height) {
 
 async function clickText(page, text) {
   await page.evaluate((label) => {
-    [...document.querySelectorAll("button")].find((b) => b.textContent?.includes(label) && b.getBoundingClientRect().height > 0)?.click();
+    const buttons = [...document.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().height > 0);
+    const exact = buttons.find((b) => (b.textContent || "").trim() === label);
+    (exact || buttons.find((b) => b.textContent?.includes(label)))?.click();
   }, text);
 }
 
