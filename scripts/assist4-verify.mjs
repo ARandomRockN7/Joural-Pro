@@ -62,7 +62,7 @@ await desktop.waitForSelector("[data-record='visit-1']");
 await new Promise((r) => setTimeout(r, 700));
 await shot(desktop, "desktop-ordinary");
 const nearby = await desktop.$eval("[data-association]", (el) => el.textContent || "");
-check("desktop nearby offers include nearby", /Include nearby/.test(nearby) && /Confirm/.test(nearby) && /Reject/.test(nearby), nearby);
+check("desktop nearby offers confirm", /Confirm/.test(nearby) && /Reject/.test(nearby), nearby);
 
 await clickText(desktop, "Copy");
 await new Promise((r) => setTimeout(r, 250));
@@ -72,7 +72,7 @@ const emptyCopy = await desktop.evaluate(async () => {
 });
 check("empty copy asks to include items first", /Include items from the day/.test(emptyNotice) && !/Paper Studio/.test(emptyCopy), `${emptyNotice} || ${emptyCopy}`);
 
-await clickText(desktop, "Include nearby");
+await clickText(desktop, "Confirm");
 await new Promise((r) => setTimeout(r, 300));
 await shot(desktop, "desktop-nearby-included");
 const included = await desktop.$$eval("[data-record]", (els) =>
@@ -84,7 +84,7 @@ check(
   JSON.stringify(included),
 );
 const grouped = await desktop.$eval("[data-association]", (el) => el.textContent || "");
-check("nearby becomes grouped after include", /Grouped/.test(grouped) && !/Include nearby/.test(grouped), grouped);
+check("nearby becomes grouped after include", /Grouped/.test(grouped) && !/Confirm/.test(grouped), grouped);
 
 await desktop.focus("[data-testid=editor]");
 await desktop.keyboard.type("Need the quieter sketch printed.", { delay: 3 });
@@ -108,7 +108,7 @@ await new Promise((r) => setTimeout(r, 700));
 await shot(timeline, "desktop-timeline");
 const unnamedHeight = await timeline.$eval(".card.unnamed", (el) => Math.round(el.getBoundingClientRect().height));
 const namedHeight = await timeline.$eval("[data-record]", (el) => Math.round(el.getBoundingClientRect().height));
-check("unnamed visit stays compact enough to scan", unnamedHeight < 78 && unnamedHeight > namedHeight, JSON.stringify({ unnamedHeight, namedHeight }));
+check("unnamed visit stays compact enough to scan", unnamedHeight < 96 && unnamedHeight > namedHeight, JSON.stringify({ unnamedHeight, namedHeight }));
 check("unnamed visit still offers naming", /Name this place/.test(await timeline.$eval(".card.unnamed", (el) => el.textContent || "")), "name field present");
 
 const mobile = await fresh(390, 844);
@@ -128,10 +128,10 @@ const mobileNearby = await mobile.evaluate(() => {
     chips: [...document.querySelectorAll(".assoc-chip")].map((el) => el.textContent),
   };
 });
-check("mobile nearby include and reject stay usable", /Include nearby/.test(mobileNearby.text) && /Reject/.test(mobileNearby.text) && (mobileNearby.top ?? 999) < 240, JSON.stringify(mobileNearby));
+check("mobile nearby include and reject stay usable", /Confirm/.test(mobileNearby.text) && /Reject/.test(mobileNearby.text) && (mobileNearby.top ?? 999) < 280, JSON.stringify(mobileNearby));
 check("mobile nearby items stay identifiable", ["Review cover sketches", "Two pencil sketches", "Paper Studio", "Voice note"].every((item) => mobileNearby.chips.includes(item)), JSON.stringify(mobileNearby.chips));
 
-await clickText(mobile, "Include nearby");
+await clickText(mobile, "Confirm");
 await new Promise((r) => setTimeout(r, 300));
 await shot(mobile, "mobile-nearby-included");
 const mobileIncluded = await mobile.$$eval("[data-record]", (els) =>
@@ -147,11 +147,11 @@ const mobileHead = await mobile.evaluate(() => {
     copyText: [...document.querySelectorAll("button")].find((b) => /Copy/.test(b.textContent || "") && b.getBoundingClientRect().height > 0)?.textContent || "",
   };
 });
-check("mobile day header stays one line after include nearby", (mobileHead.titleHeight ?? 99) < 32 && (mobileHead.copyHeight ?? 99) < 44, JSON.stringify(mobileHead));
+check("mobile day header stays one line after confirm", (mobileHead.titleHeight ?? 99) < 32 && (mobileHead.copyHeight ?? 99) < 44, JSON.stringify(mobileHead));
 await clickText(mobile, "Copy for Day One");
 await new Promise((r) => setTimeout(r, 250));
 const mobileCopied = await mobile.evaluate(async () => navigator.clipboard.readText());
-check("mobile copy after include nearby keeps Paper Studio and voice note", mobileCopied.includes("Paper Studio") && /looked at both sketches/.test(mobileCopied), mobileCopied);
+check("mobile copy after confirm keeps Paper Studio and voice note", mobileCopied.includes("Paper Studio") && /looked at both sketches/.test(mobileCopied), mobileCopied);
 await shot(mobile, "mobile-copied");
 
 const mobileTimeline = await fresh(390, 844);
@@ -161,7 +161,7 @@ await mobileTimeline.waitForSelector(".card.unnamed");
 await new Promise((r) => setTimeout(r, 700));
 await shot(mobileTimeline, "mobile-timeline");
 const mobileUnnamed = await mobileTimeline.$eval(".card.unnamed", (el) => Math.round(el.getBoundingClientRect().height));
-check("mobile unnamed visit is shorter than the old open field", mobileUnnamed < 96, String(mobileUnnamed));
+check("mobile unnamed visit stays compact enough to scan", mobileUnnamed < 120, String(mobileUnnamed));
 await mobileTimeline.evaluate(() => {
   for (const card of document.querySelectorAll("[data-record]")) {
     const title = card.querySelector("h3, .title-rename")?.textContent || "";

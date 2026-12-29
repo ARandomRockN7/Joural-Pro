@@ -407,14 +407,6 @@ export function JournalApp() {
     }));
   }
 
-  function confirmAssociation(id: string) {
-    snapshot();
-    setDraft((current) => ({
-      ...current,
-      confirmedAssociationIds: [...new Set([...current.confirmedAssociationIds, id])],
-    }));
-  }
-
   function includeAssociation(associationId: string, recordIds: string[]) {
     snapshot();
     setDraft((current) => {
@@ -443,6 +435,25 @@ export function JournalApp() {
       hiddenIds: [...new Set([...current.hiddenIds, id])],
       records: current.records.map((record) => (record.id === id ? { ...record, hidden: true } : record)),
     }));
+  }
+
+  function includeDay() {
+    snapshot();
+    setDraft((current) => {
+      const selected = new Set(current.selectedIds);
+      let outline = current.outline;
+      for (const record of timeline) {
+        if (selected.has(record.id)) continue;
+        selected.add(record.id);
+        outline = `${outline}${outline ? "\n" : ""}- ${shortLabel(record)}`;
+      }
+      return {
+        ...current,
+        selectedIds: [...selected],
+        outline,
+      };
+    });
+    setNotice("");
   }
 
   function includeRecord(id: string) {
@@ -638,6 +649,7 @@ export function JournalApp() {
   const visibleWorldEvents = worldExpanded ? worldEvents.events : worldEvents.events.slice(0, 4);
   const selectedCount = draft.selectedIds.length;
   const selectedRecords = day.dayRecords.filter((record) => draft.selectedIds.includes(record.id) && !record.hidden);
+  const unselectedCount = timeline.filter((record) => !draft.selectedIds.includes(record.id)).length;
 
   return (
     <div
@@ -830,32 +842,43 @@ export function JournalApp() {
               ) : null}
             </div>
           </div>
-          {places.length ? (
-            <div className="place-chips" data-testid="place-chips">
-              {places.map((place) => (
-                editingChip === place ? (
-                  <input
-                    key={place}
-                    className="place-chip-edit"
-                    autoFocus
-                    defaultValue={place}
-                    aria-label={`Rename ${place}`}
-                    onBlur={(event) => {
-                      const next = event.target.value.trim();
-                      if (next && next !== place) renamePlace(place, next);
-                      setEditingChip(null);
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") (event.target as HTMLInputElement).blur();
-                      if (event.key === "Escape") setEditingChip(null);
-                    }}
-                  />
-                ) : (
-                  <button type="button" className="place-chip" key={place} onClick={() => setEditingChip(place)}>
-                    {place}
+          {places.length || unselectedCount ? (
+            <div className="place-bar">
+              {places.length ? (
+                <div className="place-chips" data-testid="place-chips">
+                  {places.map((place) => (
+                    editingChip === place ? (
+                      <input
+                        key={place}
+                        className="place-chip-edit"
+                        autoFocus
+                        defaultValue={place}
+                        aria-label={`Rename ${place}`}
+                        onBlur={(event) => {
+                          const next = event.target.value.trim();
+                          if (next && next !== place) renamePlace(place, next);
+                          setEditingChip(null);
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") (event.target as HTMLInputElement).blur();
+                          if (event.key === "Escape") setEditingChip(null);
+                        }}
+                      />
+                    ) : (
+                      <button type="button" className="place-chip" key={place} onClick={() => setEditingChip(place)}>
+                        {place}
+                      </button>
+                    )
+                  ))}
+                </div>
+              ) : <span />}
+              {unselectedCount ? (
+                <div className="day-include">
+                  <button type="button" className="primary" onClick={includeDay}>
+                    {selectedCount ? "Include remaining" : "Include day"}
                   </button>
-                )
-              ))}
+                </div>
+              ) : null}
             </div>
           ) : null}
           {day.associations.map((association) => (
@@ -863,13 +886,10 @@ export function JournalApp() {
               <div className="assoc-head">
                 <strong>{association.kind === "confirmed" ? "Grouped" : "Nearby"}</strong>
                 <div className="assoc-actions">
-                  {association.recordIds.some((id) => !draft.selectedIds.includes(id)) ? (
-                    <button className="primary" onClick={() => includeAssociation(association.id, association.recordIds)}>
-                      {association.kind === "confirmed" ? "Include grouped" : "Include nearby"}
-                    </button>
-                  ) : null}
                   {association.kind !== "confirmed" ? (
-                    <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
+                    <button className="primary" onClick={() => includeAssociation(association.id, association.recordIds)}>Confirm</button>
+                  ) : association.recordIds.some((id) => !draft.selectedIds.includes(id)) ? (
+                    <button className="primary" onClick={() => includeAssociation(association.id, association.recordIds)}>Include grouped</button>
                   ) : null}
                   <button onClick={() => rejectAssociation(association.id)} aria-label="Reject association">
                     <span className="nav-full">Reject association</span>
@@ -979,13 +999,13 @@ export function JournalApp() {
                               {record.place}
                             </button>
                           ) : null}
-                          {showPlace && (editingPlace === record.id || unnamed) ? (
+                          {showPlace && editingPlace === record.id && !unnamed ? (
                             <label className="place-edit">
-                              <span>{unnamed ? "Name this place" : "Place"}</span>
+                              <span>Place</span>
                               <input
-                                autoFocus={editingPlace === record.id}
+                                autoFocus
                                 value={isGenericLabel(record.place) ? "" : record.place || ""}
-                                placeholder={unnamed ? "Studio, cafe, home…" : "Place"}
+                                placeholder="Place"
                                 onFocus={() => setEditingPlace(record.id)}
                                 onChange={(event) => correctPlace(record.id, event.target.value)}
                                 onBlur={() => setEditingPlace(null)}
@@ -998,6 +1018,18 @@ export function JournalApp() {
                           <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
                         </div>
                       </div>
+                      {unnamed ? (
+                        <label className="place-edit">
+                          <span>Name this place</span>
+                          <input
+                            value={isGenericLabel(record.place) ? "" : record.place || ""}
+                            placeholder="Studio, cafe, home…"
+                            onFocus={() => setEditingPlace(record.id)}
+                            onChange={(event) => correctPlace(record.id, event.target.value)}
+                            onBlur={() => setEditingPlace(null)}
+                          />
+                        </label>
+                      ) : null}
                     </article>
                   </div>
                 </div>

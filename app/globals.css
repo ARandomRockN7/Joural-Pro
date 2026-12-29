@@ -387,6 +387,16 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   color: var(--muted);
   font-size: 0.78rem;
 }
+.place-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+.place-bar .place-chips { margin-bottom: 0; flex: 1; min-width: 0; }
+.day-include { margin: 0; flex: none; }
+.day-include button { padding: 0.26rem 0.6rem; font-size: 0.78rem; }
 .place-edit {
   display: flex;
   flex-direction: row;
@@ -394,6 +404,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   align-items: center;
   margin-top: 0.22rem;
 }
+.card.unnamed .place-edit { margin-top: 0.32rem; }
 .place-edit span { flex: none; white-space: nowrap; }
 .place-edit input { width: 100%; min-width: 0; padding: 0.28rem 0.45rem; }
 .card.compact .card-actions {
