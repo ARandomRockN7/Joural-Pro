@@ -560,6 +560,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   font-weight: 700;
   white-space: nowrap;
 }
+.card-clock, .card-offset { white-space: nowrap; }
 .badge {
   display: inline-block;
   border-radius: var(--radius-sm);
@@ -835,7 +836,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
     padding: 0;
   }
   .card-scan { grid-template-columns: minmax(0, 1fr) auto auto; }
-  .card-scan .card-time { grid-column: 1; grid-row: 1; align-self: center; }
+  .card-scan .card-time { grid-column: 1; grid-row: 1; align-self: center; display: flex; flex-wrap: wrap; white-space: normal; }
   .badge.card-time-badge { display: inline-block; grid-column: 2; grid-row: 1; align-self: center; }
   .card-scan .card-main { grid-column: 1 / -1; grid-row: 2; }
   .card.compact .card-actions { grid-column: 3; grid-row: 1; align-self: center; }

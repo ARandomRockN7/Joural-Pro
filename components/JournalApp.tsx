@@ -744,6 +744,17 @@ export function JournalApp() {
   const unselectedCount = timeline.filter((record) => record.type !== "trip" && !draft.selectedIds.includes(record.id)).length;
   const unnamedIncluded = selectedRecords.filter((record) => isUnnamedVisit(record));
 
+  function cardClock(when: string) {
+    const splitAt = when.indexOf(" · ");
+    if (splitAt < 0) return when;
+    return (
+      <>
+        <span className="card-clock">{when.slice(0, splitAt)}</span>
+        <span className="card-offset">{when.slice(splitAt)}</span>
+      </>
+    );
+  }
+
   function focusUnnamedVisit() {
     const record = unnamedIncluded[0] || timeline.find((item) => isUnnamedVisit(item));
     if (!record) return;
@@ -1114,7 +1125,7 @@ export function JournalApp() {
                     <div className="rail" aria-hidden="true" />
                     <article className={`card compact${included ? " included" : ""}${unnamed ? " unnamed" : ""}`} data-record={record.id}>
                       <div className="card-scan">
-                        <span className="card-time">{cardWhen(record, timeZone, showOffset)}</span>
+                        <span className="card-time">{cardClock(cardWhen(record, timeZone, showOffset))}</span>
                         <span className="badge card-time-badge">{typeLabel(record)}</span>
                         <div className="card-main">
                           <div className="card-title-row">
