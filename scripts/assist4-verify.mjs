@@ -79,7 +79,7 @@ const emptyNotice = await desktop.$eval(".notice", (el) => el.textContent || "")
 const emptyCopy = await desktop.evaluate(async () => {
   try { return await navigator.clipboard.readText(); } catch { return ""; }
 });
-check("empty copy asks to include items first", /Include items from the day/.test(emptyNotice) && !/Paper Studio/.test(emptyCopy), `${emptyNotice} || ${emptyCopy}`);
+check("empty copy asks to include items first", /Include day, then Copy for Day One/.test(emptyNotice) && !/Paper Studio/.test(emptyCopy), `${emptyNotice} || ${emptyCopy}`);
 
 await clickText(desktop, "Confirm");
 await new Promise((r) => setTimeout(r, 300));

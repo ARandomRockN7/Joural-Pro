@@ -580,9 +580,25 @@ export function JournalApp() {
     return true;
   }
 
+  function emptyHandoffNotice(kind: "copy" | "download") {
+    const include = selectedCount ? "Include remaining" : "Include day";
+    const next = kind === "copy" ? "Copy for Day One" : "Download Markdown";
+    return unselectedCount ? `${include}, then ${next}.` : `Include items from the day, then ${next}.`;
+  }
+
+  function focusIncludeDay() {
+    setMobilePane("timeline");
+    window.setTimeout(() => {
+      const button = document.querySelector("[data-include-day]") as HTMLButtonElement | null;
+      button?.scrollIntoView({ block: "center" });
+      button?.focus();
+    }, 50);
+  }
+
   function downloadHandoff() {
     if (!selectedRecords.length && !draft.body.trim()) {
-      setNotice("Include items from the day, then copy.");
+      setNotice(emptyHandoffNotice("download"));
+      focusIncludeDay();
       return;
     }
     if (guardUnnamedHandoff("download")) return;
@@ -592,7 +608,8 @@ export function JournalApp() {
 
   async function copyHandoff() {
     if (!selectedRecords.length && !draft.body.trim()) {
-      setNotice("Include items from the day, then copy.");
+      setNotice(emptyHandoffNotice("copy"));
+      focusIncludeDay();
       return;
     }
     if (guardUnnamedHandoff("copy")) return;
@@ -935,7 +952,7 @@ export function JournalApp() {
               ) : <span />}
               {unselectedCount ? (
                 <div className="day-include">
-                  <button type="button" className="primary" onClick={includeDay}>
+                  <button type="button" className="primary" data-include-day onClick={includeDay}>
                     {selectedCount ? "Include remaining" : "Include day"}
                   </button>
                 </div>
@@ -1178,7 +1195,7 @@ export function JournalApp() {
                   ))}
                 </ul>
               ) : (
-                <p className="quiet-meta">Include items from the day, then copy.</p>
+                <p className="quiet-meta">{unselectedCount ? "Include day, then Copy for Day One." : "Include items from the day, then Copy for Day One."}</p>
               )}
               {draft.body.trim() ? <p className="quiet-meta">Scratch notes included.</p> : null}
               {unnamedIncluded.length ? (
