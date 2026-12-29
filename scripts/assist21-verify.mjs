@@ -105,10 +105,18 @@ await new Promise((r) => setTimeout(r, 200));
 await clickText(write, "Copy for Day One");
 await new Promise((r) => setTimeout(r, 280));
 const writeCopy = await emptyState(write);
+const writeInclude = await write.evaluate(() => {
+  const button = [...document.querySelectorAll("[data-include-handoff]")].find((item) => item.getBoundingClientRect().height > 0);
+  return {
+    text: button?.textContent?.trim() || "",
+    focused: document.activeElement === button,
+    height: button ? Math.round(button.getBoundingClientRect().height) : 0,
+  };
+});
 check(
-  "phone Write copy before Include day returns to Include day",
-  writeCopy.notice === "Include day, then Copy for Day One." && writeCopy.pane === "timeline" && writeCopy.focused && writeCopy.include === "Include day",
-  JSON.stringify(writeCopy),
+  "phone Write copy before Include day keeps Include day on the handoff",
+  writeCopy.notice === "Include day, then Copy for Day One." && writeCopy.pane === "write" && writeCopy.quiet === "Include day, then Copy for Day One." && writeInclude.text === "Include day" && writeInclude.focused && writeInclude.height >= 44,
+  JSON.stringify({ ...writeCopy, writeInclude }),
 );
 await shot(write, "mobile-write-empty-copy");
 

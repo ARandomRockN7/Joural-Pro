@@ -117,8 +117,8 @@ await clickText(write, "Write");
 await new Promise((r) => setTimeout(r, 200));
 const writeReturn = await emptyState(write);
 check(
-  "phone Write Download before Include day returns with Download Markdown in the Handoff pane",
-  writeReturn.notice === "Include day, then Download Markdown." && writeReturn.quiet === "Include day, then Download Markdown.",
+  "phone Write Download before Include day keeps Download Markdown and Include day on the handoff",
+  writeReturn.notice === "Include day, then Download Markdown." && writeReturn.quiet === "Include day, then Download Markdown." && writeReturn.pane === "write",
   JSON.stringify(writeReturn),
 );
 await shot(write, "mobile-write-return");

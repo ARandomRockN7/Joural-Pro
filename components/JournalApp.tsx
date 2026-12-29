@@ -614,10 +614,10 @@ export function JournalApp() {
 
   function focusIncludeDay() {
     const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
-    const stayOnWrite = phone && mobilePane === "write" && selectedCount > 0 && unselectedCount > 0;
+    const stayOnWrite = phone && mobilePane === "write" && unselectedCount > 0;
     if (!stayOnWrite) setMobilePane("timeline");
     window.setTimeout(() => {
-      const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-include-day], [data-include-remaining]")];
+      const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-include-day], [data-include-remaining], [data-include-handoff]")];
       const button = buttons.find((item) => item.getBoundingClientRect().height > 0) || buttons[0] || null;
       button?.scrollIntoView({ block: "nearest" });
       button?.focus();
@@ -1250,14 +1250,21 @@ export function JournalApp() {
                   {unselectedCount ? (
                     <>
                       <p className="quiet-meta">Include remaining, then {remainingHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.</p>
-                      <button type="button" className="primary handoff-remaining" data-include-remaining onClick={includeDay}>
+                      <button type="button" className="primary handoff-remaining" data-include-remaining data-include-handoff onClick={includeDay}>
                         Include remaining
                       </button>
                     </>
                   ) : null}
                 </>
               ) : (
-                <p className="quiet-meta">{unselectedCount ? `Include day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.` : `Include items from the day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.`}</p>
+                <>
+                  <p className="quiet-meta">{unselectedCount ? `Include day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.` : `Include items from the day, then ${emptyHandoffAsk === "download" ? "Download Markdown" : "Copy for Day One"}.`}</p>
+                  {unselectedCount ? (
+                    <button type="button" className="primary handoff-remaining" data-include-handoff onClick={includeDay}>
+                      Include day
+                    </button>
+                  ) : null}
+                </>
               )}
               {draft.body.trim() ? <p className="quiet-meta">Scratch notes included.</p> : null}
               {unnamedIncluded.length ? (
