@@ -74,7 +74,7 @@ await clickText(desktop, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 await shot(desktop, "desktop-ordinary-included");
 const desktopNearby = await desktop.$eval("[data-association]", (el) => el.textContent || "");
-check("include day groups nearby without a leftover confirm", /Grouped/.test(desktopNearby) && !/Confirm/.test(desktopNearby), desktopNearby);
+check("include day groups nearby without a leftover confirm", /Grouped/.test(desktopNearby) && !/Confirm/.test(desktopNearby) && !/Reject/.test(desktopNearby), desktopNearby);
 const desktopIncluded = await desktop.$$eval("[data-record]", (els) =>
   els.filter((el) => /Included/.test(el.textContent || "")).map((el) => el.getAttribute("data-record")),
 );
@@ -135,7 +135,7 @@ await clickText(mobile, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 await shot(mobile, "mobile-ordinary-included");
 const mobileNearby = await mobile.$eval("[data-association]", (el) => el.textContent || "");
-check("mobile include day groups nearby", /Grouped/.test(mobileNearby) && !/Confirm/.test(mobileNearby), mobileNearby);
+check("mobile include day groups nearby", /Grouped/.test(mobileNearby) && !/Confirm/.test(mobileNearby) && !/Reject/.test(mobileNearby), mobileNearby);
 await mobile.evaluate(() => {
   const card = document.querySelector("[data-record='visit-1']");
   [...(card?.querySelectorAll("button") || [])].find((b) => b.textContent === "Included")?.click();

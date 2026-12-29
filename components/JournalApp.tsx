@@ -965,21 +965,27 @@ export function JournalApp() {
             if (visibleIds.length < 2) return null;
             const allIncluded = visibleIds.every((id) => draft.selectedIds.includes(id));
             const grouped = association.kind === "confirmed" || allIncluded;
+            const needsInclude = visibleIds.some((id) => !draft.selectedIds.includes(id));
+            const showReject = !grouped || needsInclude;
             return (
             <article className={`assoc compact${grouped ? " confirmed" : ""}`} key={association.id} data-association={association.id}>
               <div className="assoc-head">
                 <strong>{grouped ? "Grouped" : "Nearby"}</strong>
-                <div className="assoc-actions">
-                  {!grouped ? (
-                    <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Confirm</button>
-                  ) : visibleIds.some((id) => !draft.selectedIds.includes(id)) ? (
-                    <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Include grouped</button>
-                  ) : null}
-                  <button onClick={() => rejectAssociation(association.id)} aria-label="Reject association">
-                    <span className="nav-full">Reject association</span>
-                    <span className="nav-short">Reject</span>
-                  </button>
-                </div>
+                {!grouped || needsInclude ? (
+                  <div className="assoc-actions">
+                    {!grouped ? (
+                      <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Confirm</button>
+                    ) : needsInclude ? (
+                      <button className="primary" onClick={() => includeAssociation(association.id, visibleIds)}>Include grouped</button>
+                    ) : null}
+                    {showReject ? (
+                      <button onClick={() => rejectAssociation(association.id)} aria-label="Reject association">
+                        <span className="nav-full">Reject association</span>
+                        <span className="nav-short">Reject</span>
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
               <div className="assoc-items">
                 {visibleIds.map((id) => (
