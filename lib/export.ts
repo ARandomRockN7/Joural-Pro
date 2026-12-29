@@ -31,11 +31,9 @@ export function buildExport(draft: DayDraft, selection: ExportSelection): string
       if (!body && chosen.length === 1) continue;
     }
     const block = renderRecord(record, selection, draft.timeZone, showOffset);
-    if (block) {
-      lines.push(block);
-      lines.push("");
-    }
+    if (block) lines.push(block);
   }
+  if (chosen.length) lines.push("");
 
   if (selection.format === "markdown") {
     for (const callout of draft.callouts.filter(Boolean)) {

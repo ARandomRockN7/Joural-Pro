@@ -110,7 +110,8 @@ export function handoffLine(record: JournalRecord, timeZone: string, showOffset:
     return isUnnamedVisit(record) ? `${when} — Unnamed visit` : `${when} — ${record.place || displayTitle(record)}`;
   }
   if (record.type === "trip") {
-    return `${when} — ${record.place || record.title || "Trip"}`;
+    const trip = record.place || record.title || "Trip";
+    return `${when} — ${trip}`;
   }
   if (record.type === "task") {
     return `${when} — ${record.title || "Task"}`;

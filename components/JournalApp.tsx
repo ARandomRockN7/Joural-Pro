@@ -80,6 +80,7 @@ export function JournalApp() {
   const [exportText, setExportText] = useState("");
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [editingPlace, setEditingPlace] = useState<string | null>(null);
+  const [editingChip, setEditingChip] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [importError, setImportError] = useState("");
   const [notice, setNotice] = useState("");
@@ -460,6 +461,23 @@ export function JournalApp() {
     }));
   }
 
+  function renamePlace(from: string, to: string) {
+    snapshot();
+    setDraft((current) => {
+      const ids = current.records.filter((record) => record.place === from).map((record) => record.id);
+      const kept = current.corrections.filter((item) => !ids.includes(item.recordId));
+      const next = ids.map((id) => {
+        const record = current.records.find((item) => item.id === id);
+        return {
+          recordId: id,
+          place: to,
+          title: !record?.title || record.title === from || isGenericLabel(record.title) ? to : record.title,
+        };
+      });
+      return { ...current, corrections: [...kept, ...next] };
+    });
+  }
+
   function clarifyTime(id: string, at: string) {
     snapshot();
     setDraft((current) => ({
@@ -616,19 +634,25 @@ export function JournalApp() {
           <span>Day context for Day One</span>
         </div>
         <div className="day-nav">
-          <button className="nav-step prev" onClick={() => changeDay(addCalendarDays(date, -1))}>Previous day</button>
+          <button className="nav-step prev" aria-label="Previous day" onClick={() => changeDay(addCalendarDays(date, -1))}>
+            <span className="nav-full">Previous day</span>
+            <span className="nav-short">Prev</span>
+          </button>
           <label>
-            Date
+            <span className="nav-label">Date</span>
             <input type="date" value={date} onChange={(event) => changeDay(event.target.value)} />
           </label>
           <label>
-            Time zone
-            <select value={timeZone} onChange={(event) => changeDay(date, event.target.value)}>
+            <span className="nav-label">Time zone</span>
+            <select aria-label="Time zone" value={timeZone} onChange={(event) => changeDay(date, event.target.value)}>
               {zoneOptions.map((zone) => <option key={zone} value={zone}>{zone.replaceAll("_", " ")}</option>)}
             </select>
           </label>
           <button className="today" onClick={() => changeDay(deviceLocalDate(), deviceTimeZone())}>Today</button>
-          <button className="nav-step next" onClick={() => changeDay(addCalendarDays(date, 1))}>Next day</button>
+          <button className="nav-step next" aria-label="Next day" onClick={() => changeDay(addCalendarDays(date, 1))}>
+            <span className="nav-full">Next day</span>
+            <span className="nav-short">Next</span>
+          </button>
         </div>
         <div className="header-tools">
           <button onClick={undo} disabled={!history.length}>Undo</button>
@@ -644,7 +668,10 @@ export function JournalApp() {
 
       <div className="toolbar">
         <button className="primary" onClick={() => fileRef.current?.click()}>Choose files</button>
-        <button onClick={() => setHelpOpen((open) => !open)}>Phone Timeline export</button>
+        <button onClick={() => setHelpOpen((open) => !open)}>
+          <span className="tool-full">Phone Timeline export</span>
+          <span className="tool-short">Timeline help</span>
+        </button>
         <button className="samples-toggle" onClick={() => setSamplesOpen((open) => !open)}>
           {samplesOpen ? "Hide samples" : "Samples"}
         </button>
@@ -781,25 +808,49 @@ export function JournalApp() {
           {places.length ? (
             <div className="place-chips" data-testid="place-chips">
               {places.map((place) => (
-                <span className="place-chip" key={place}>{place}</span>
+                editingChip === place ? (
+                  <input
+                    key={place}
+                    className="place-chip-edit"
+                    autoFocus
+                    defaultValue={place}
+                    aria-label={`Rename ${place}`}
+                    onBlur={(event) => {
+                      const next = event.target.value.trim();
+                      if (next && next !== place) renamePlace(place, next);
+                      setEditingChip(null);
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") (event.target as HTMLInputElement).blur();
+                      if (event.key === "Escape") setEditingChip(null);
+                    }}
+                  />
+                ) : (
+                  <button type="button" className="place-chip" key={place} onClick={() => setEditingChip(place)}>
+                    {place}
+                  </button>
+                )
               ))}
             </div>
           ) : null}
           {day.associations.map((association) => (
             <article className={`assoc compact${association.kind === "confirmed" ? " confirmed" : ""}`} key={association.id} data-association={association.id}>
-              <div className="assoc-copy">
+              <div className="assoc-head">
                 <strong>{association.kind === "confirmed" ? "Grouped" : "Nearby"}</strong>
-                <span className="quiet-meta">
-                  {association.recordIds
-                    .map((id) => shortLabel(day.dayRecords.find((record) => record.id === id)))
-                    .join(" · ")}
-                </span>
+                <div className="assoc-actions">
+                  {association.kind !== "confirmed" ? (
+                    <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
+                  ) : null}
+                  <button onClick={() => rejectAssociation(association.id)} aria-label="Reject association">
+                    <span className="nav-full">Reject association</span>
+                    <span className="nav-short">Reject</span>
+                  </button>
+                </div>
               </div>
-              <div className="assoc-actions">
-                {association.kind !== "confirmed" ? (
-                  <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
-                ) : null}
-                <button onClick={() => rejectAssociation(association.id)}>Reject association</button>
+              <div className="assoc-items">
+                {association.recordIds.map((id) => (
+                  <span className="assoc-chip" key={id}>{shortLabel(day.dayRecords.find((record) => record.id === id))}</span>
+                ))}
               </div>
             </article>
           ))}
@@ -879,7 +930,13 @@ export function JournalApp() {
                         <span className="card-time">{cardWhen(record, timeZone, showOffset)}</span>
                         <div className="card-main">
                           <div className="card-title-row">
-                            <h3>{title}</h3>
+                            {showPlace && !unnamed && (record.type === "visit" || record.type === "trip") ? (
+                              <button type="button" className="title-rename" onClick={() => setEditingPlace(record.id)}>
+                                {title}
+                              </button>
+                            ) : (
+                              <h3>{title}</h3>
+                            )}
                             <span className="badge">{typeLabel(record)}</span>
                           </div>
                           {record.type === "voice" && record.text ? <p className="quote">{record.text}</p> : null}
@@ -887,26 +944,22 @@ export function JournalApp() {
                           {(unnamed || record.type === "trip") && duration ? (
                             <p className="card-meta">{duration}</p>
                           ) : showPlace && !placeRepeatsTitle && !unnamed ? (
-                            <p className="card-meta">{record.place}</p>
+                            <button type="button" className="card-meta place-rename" onClick={() => setEditingPlace(record.id)}>
+                              {record.place}
+                            </button>
                           ) : null}
-                          {showPlace ? (
-                            editingPlace === record.id || unnamed ? (
-                              <label className="place-edit">
-                                {unnamed ? "Name this place" : "Place"}
-                                <input
-                                  autoFocus={editingPlace === record.id}
-                                  value={isGenericLabel(record.place) ? "" : record.place || ""}
-                                  placeholder={unnamed ? "Studio, cafe, home…" : "Place"}
-                                  onFocus={() => setEditingPlace(record.id)}
-                                  onChange={(event) => correctPlace(record.id, event.target.value)}
-                                  onBlur={() => setEditingPlace(null)}
-                                />
-                              </label>
-                            ) : (
-                              <button type="button" className="text-btn" onClick={() => setEditingPlace(record.id)}>
-                                Edit place
-                              </button>
-                            )
+                          {showPlace && (editingPlace === record.id || unnamed) ? (
+                            <label className="place-edit">
+                              {unnamed ? "Name this place" : "Place"}
+                              <input
+                                autoFocus={editingPlace === record.id}
+                                value={isGenericLabel(record.place) ? "" : record.place || ""}
+                                placeholder={unnamed ? "Studio, cafe, home…" : "Place"}
+                                onFocus={() => setEditingPlace(record.id)}
+                                onChange={(event) => correctPlace(record.id, event.target.value)}
+                                onBlur={() => setEditingPlace(null)}
+                              />
+                            </label>
                           ) : null}
                         </div>
                         <div className="card-actions">
