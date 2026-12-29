@@ -820,6 +820,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .timeline-pane .pane-handoff button { width: 100%; }
   .timeline-pane .hidden-list { order: 5; }
   .write-hidden { display: block; margin: 0 0 16px; }
+  .export-panel pre { padding: 8px; }
   .timeline-pane .assoc { order: 6; }
   .timeline-pane .thumbs { order: 7; }
   .timeline-pane .empty-state,
