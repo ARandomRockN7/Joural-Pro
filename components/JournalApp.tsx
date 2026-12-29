@@ -1106,7 +1106,9 @@ export function JournalApp() {
                           >
                             {included ? "Included" : "Include"}
                           </button>
-                          <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
+                          {included ? null : (
+                            <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
+                          )}
                         </div>
                       </div>
                       {unnamed ? (

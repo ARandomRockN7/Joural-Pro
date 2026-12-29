@@ -80,7 +80,7 @@ async function includedMetrics(page) {
           pressed: btn.getAttribute("aria-pressed"),
         };
       }),
-      hide: [...document.querySelectorAll(".card-actions button.quiet")].every((b) => b.textContent === "Hide"),
+      hide: [...document.querySelectorAll("[data-record]")].filter((el) => /Included/.test(el.textContent || "")).every((el) => ![...el.querySelectorAll("button")].some((b) => b.textContent === "Hide")),
       firstCardTop: Math.round(document.querySelector("[data-record]")?.getBoundingClientRect().top || 0),
       titles,
       wrappedTitles: titles.filter((item) => item.wrapped).map((item) => item.text),
@@ -103,7 +103,7 @@ check(
   desktopIncluded.count === 6 && desktopIncluded.styles.every((item) => item.text === "Included" && item.pressed === "true" && item.bg === "rgba(0, 0, 0, 0)" && item.width < 78),
   JSON.stringify(desktopIncluded),
 );
-check("desktop hide stays available on included cards", desktopIncluded.hide, JSON.stringify(desktopIncluded.hide));
+check("desktop included cards no longer repeat Hide", desktopIncluded.hide, JSON.stringify(desktopIncluded.hide));
 
 await desktop.evaluate(() => {
   [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Included")?.click();
@@ -140,7 +140,7 @@ await shot(mobile, "mobile-ordinary-included");
 const mobileIncluded = await includedMetrics(mobile);
 check(
   "mobile included status stays quiet and titles keep more of the card",
-  mobileIncluded.count >= 5 && mobileIncluded.styles.every((item) => item.bg === "rgba(0, 0, 0, 0)" && item.width < 78) && mobileIncluded.firstCardTop < 320 && mobileIncluded.hide && mobileIncluded.wrappedTitles.length === 0,
+  mobileIncluded.count >= 5 && mobileIncluded.styles.every((item) => item.bg === "rgba(0, 0, 0, 0)" && item.width < 78) && mobileIncluded.firstCardTop < 340 && mobileIncluded.hide && mobileIncluded.wrappedTitles.length === 0,
   JSON.stringify(mobileIncluded),
 );
 

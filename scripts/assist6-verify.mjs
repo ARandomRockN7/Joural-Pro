@@ -81,6 +81,11 @@ const desktopIncluded = await desktop.$$eval("[data-record]", (els) =>
 check("include day still selects ordinary records", ["visit-1", "cal-1", "photo-1", "voice-1", "task-1", "task-2"].every((id) => desktopIncluded.includes(id)), JSON.stringify(desktopIncluded));
 
 await desktop.evaluate(() => {
+  const card = document.querySelector("[data-record='visit-1']");
+  [...(card?.querySelectorAll("button") || [])].find((b) => b.textContent === "Included")?.click();
+});
+await new Promise((r) => setTimeout(r, 200));
+await desktop.evaluate(() => {
   [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Hide")?.click();
 });
 await new Promise((r) => setTimeout(r, 300));
@@ -131,6 +136,11 @@ await new Promise((r) => setTimeout(r, 300));
 await shot(mobile, "mobile-ordinary-included");
 const mobileNearby = await mobile.$eval("[data-association]", (el) => el.textContent || "");
 check("mobile include day groups nearby", /Grouped/.test(mobileNearby) && !/Confirm/.test(mobileNearby), mobileNearby);
+await mobile.evaluate(() => {
+  const card = document.querySelector("[data-record='visit-1']");
+  [...(card?.querySelectorAll("button") || [])].find((b) => b.textContent === "Included")?.click();
+});
+await new Promise((r) => setTimeout(r, 200));
 await mobile.evaluate(() => {
   [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Hide")?.click();
 });

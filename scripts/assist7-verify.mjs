@@ -71,10 +71,12 @@ const desktopPrompt = await desktop.evaluate(() => {
     text: button?.textContent || "",
     top: box ? Math.round(box.top) : null,
     hideQuiet: [...document.querySelectorAll(".card-actions button.quiet")].every((b) => b.textContent === "Hide"),
+    includedHide: [...document.querySelectorAll("[data-record]")].filter((el) => /Included/.test(el.textContent || "")).some((el) => [...el.querySelectorAll("button")].some((b) => b.textContent === "Hide")),
+    tripHide: [...document.querySelectorAll("[data-record]")].some((el) => /Walking trip/.test(el.textContent || "") && [...el.querySelectorAll("button")].some((b) => b.textContent === "Hide")),
   };
 });
 check("desktop included timeline offers name unnamed visit", /Name unnamed visit/.test(desktopPrompt.text) && (desktopPrompt.top ?? 999) < 280, JSON.stringify(desktopPrompt));
-check("desktop hide stays available on included cards", desktopPrompt.hideQuiet, JSON.stringify(desktopPrompt));
+check("desktop hide stays on stops left out of the handoff", desktopPrompt.hideQuiet && !desktopPrompt.includedHide && desktopPrompt.tripHide, JSON.stringify(desktopPrompt));
 
 await clickText(desktop, "Name unnamed visit");
 await new Promise((r) => setTimeout(r, 250));

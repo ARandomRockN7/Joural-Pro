@@ -87,8 +87,14 @@ await clickText(desktop, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 await shot(desktop, "desktop-timeline-included");
 const desktopUnnamed = await unnamedMetrics(desktop);
-check("desktop unnamed visit keeps title and type on one row", desktopUnnamed.sameRow && desktopUnnamed.nameField && desktopUnnamed.hideText === "Hide", JSON.stringify(desktopUnnamed));
-check("desktop hide stays available and quiet", desktopUnnamed.hideText === "Hide" && /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(desktopUnnamed.hideBorder), JSON.stringify(desktopUnnamed));
+check("desktop unnamed visit keeps title and type on one row", desktopUnnamed.sameRow && desktopUnnamed.nameField && desktopUnnamed.hideText === "", JSON.stringify(desktopUnnamed));
+const desktopTripHide = await desktop.evaluate(() => {
+  const card = [...document.querySelectorAll("[data-record]")].find((el) => /Walking trip/.test(el.textContent || ""));
+  const hide = card?.querySelector("button.quiet");
+  const hideStyle = hide ? getComputedStyle(hide) : null;
+  return { hideText: hide?.textContent || "", hideBorder: hideStyle?.borderTopColor || "" };
+});
+check("desktop hide stays available and quiet on a trip left out", desktopTripHide.hideText === "Hide" && /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(desktopTripHide.hideBorder), JSON.stringify(desktopTripHide));
 
 const mobile = await fresh(390, 844);
 await clickText(mobile, "Samples");
@@ -105,7 +111,16 @@ check(
   mobileUnnamed.sameRow && mobileUnnamed.nameField && (mobileUnnamed.height ?? 999) < 110,
   JSON.stringify(mobileUnnamed),
 );
-check("mobile hide stays available and quiet", mobileUnnamed.hideText === "Hide" && /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(mobileUnnamed.hideBorder), JSON.stringify(mobileUnnamed));
+const mobileTripHide = await mobile.evaluate(() => {
+  const card = [...document.querySelectorAll("[data-record]")].find((el) => /Walking trip/.test(el.textContent || ""));
+  const hide = card?.querySelector("button.quiet");
+  const hideStyle = hide ? getComputedStyle(hide) : null;
+  return { hideText: hide?.textContent || "", hideBorder: hideStyle?.borderTopColor || "", unnamedHide: mobileUnnamedHide() };
+  function mobileUnnamedHide() {
+    return document.querySelector(".card.unnamed button.quiet")?.textContent || "";
+  }
+});
+check("mobile hide stays available and quiet on a trip left out", mobileTripHide.hideText === "Hide" && mobileTripHide.unnamedHide === "" && /rgba\(\s*0,\s*0,\s*0,\s*0\s*\)/.test(mobileTripHide.hideBorder), JSON.stringify(mobileTripHide));
 
 await clickText(mobile, "Name unnamed visit");
 await new Promise((r) => setTimeout(r, 250));
@@ -132,6 +147,10 @@ await new Promise((r) => setTimeout(r, 500));
 await clickText(ordinary, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 await shot(ordinary, "mobile-ordinary-included");
+await ordinary.evaluate(() => {
+  [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Included")?.click();
+});
+await new Promise((r) => setTimeout(r, 200));
 await ordinary.evaluate(() => {
   [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Hide")?.click();
 });
