@@ -63,7 +63,7 @@ const mobileCopyAsk = await notice(mobile);
 const mobileCopyButton = await mobile.evaluate(() => [...document.querySelectorAll("button")].find((b) => /Copy for Day One/.test(b.textContent || "") && b.getBoundingClientRect().height > 0)?.textContent || "");
 check(
   "mobile copy ask names the Copy for Day One button",
-  /Name the unnamed visit, then Copy for Day One/.test(mobileCopyAsk) && /Copy for Day One again/.test(mobileCopyAsk) && mobileCopyButton === "Copy for Day One",
+  /Name the unnamed visit, then Copy for Day One/.test(mobileCopyAsk) && /Again keeps Unnamed visit/.test(mobileCopyAsk) && mobileCopyButton === "Copy for Day One",
   `${mobileCopyAsk} | ${mobileCopyButton}`,
 );
 await shot(mobile, "mobile-copy-asks-name");
@@ -111,7 +111,7 @@ await new Promise((r) => setTimeout(r, 280));
 const desktopCopyAsk = await notice(desktop);
 check(
   "desktop copy ask names the Copy for Day One button",
-  /Name the unnamed visit, then Copy for Day One/.test(desktopCopyAsk) && /Copy for Day One again/.test(desktopCopyAsk),
+  /Name the unnamed visit, then Copy for Day One/.test(desktopCopyAsk) && /Again keeps Unnamed visit/.test(desktopCopyAsk),
   desktopCopyAsk,
 );
 await shot(desktop, "desktop-copy-asks-name");
@@ -120,7 +120,7 @@ await new Promise((r) => setTimeout(r, 280));
 const desktopDownloadAsk = await notice(desktop);
 check(
   "desktop download ask still names Download Markdown",
-  /Name the unnamed visit, then download/.test(desktopDownloadAsk) && /Download Markdown again/.test(desktopDownloadAsk),
+  /Name the unnamed visit, then download/.test(desktopDownloadAsk) && /Again keeps Unnamed visit/.test(desktopDownloadAsk),
   desktopDownloadAsk,
 );
 await shot(desktop, "desktop-download-asks-name");

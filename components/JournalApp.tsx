@@ -576,8 +576,7 @@ export function JournalApp() {
     const phone = typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches;
     const visits = unnamedIncluded.length === 1 ? "visit" : "visits";
     const next = kind === "copy" ? "Copy for Day One" : phone ? "Download Markdown" : "download";
-    const again = kind === "copy" ? "Copy for Day One" : "Download Markdown";
-    setNotice(`Name the unnamed ${visits}, then ${next}. ${again} again to keep Unnamed visit.`);
+    setNotice(`Name the unnamed ${visits}, then ${next}. Again keeps Unnamed visit.`);
     return true;
   }
 
