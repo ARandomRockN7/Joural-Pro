@@ -653,9 +653,22 @@ export function JournalApp() {
   const showOffset = offsetKeys.size > 1 || timeline.some((record) => record.missingOffset);
   const showStatus = Boolean(importError) || loading || dayState.kind === "unavailable" || dayState.kind === "partial";
   const visibleWorldEvents = worldExpanded ? worldEvents.events : worldEvents.events.slice(0, 4);
-  const selectedCount = draft.selectedIds.length;
   const selectedRecords = day.dayRecords.filter((record) => draft.selectedIds.includes(record.id) && !record.hidden);
+  const selectedCount = selectedRecords.length;
   const unselectedCount = timeline.filter((record) => !draft.selectedIds.includes(record.id)).length;
+  const unnamedIncluded = selectedRecords.filter((record) => isUnnamedVisit(record));
+
+  function focusUnnamedVisit() {
+    const record = unnamedIncluded[0] || timeline.find((item) => isUnnamedVisit(item));
+    if (!record) return;
+    setMobilePane("timeline");
+    setEditingPlace(record.id);
+    window.setTimeout(() => {
+      const input = document.querySelector(`[data-record="${record.id}"] input`) as HTMLInputElement | null;
+      input?.scrollIntoView({ block: "center" });
+      input?.focus();
+    }, 50);
+  }
 
   return (
     <div
@@ -848,7 +861,7 @@ export function JournalApp() {
               ) : null}
             </div>
           </div>
-          {places.length || unselectedCount ? (
+          {places.length || unselectedCount || unnamedIncluded.length ? (
             <div className="place-bar">
               {places.length ? (
                 <div className="place-chips" data-testid="place-chips">
@@ -882,6 +895,12 @@ export function JournalApp() {
                 <div className="day-include">
                   <button type="button" className="primary" onClick={includeDay}>
                     {selectedCount ? "Include remaining" : "Include day"}
+                  </button>
+                </div>
+              ) : unnamedIncluded.length ? (
+                <div className="day-include">
+                  <button type="button" className="primary" onClick={focusUnnamedVisit}>
+                    {unnamedIncluded.length === 1 ? "Name unnamed visit" : `Name ${unnamedIncluded.length} unnamed visits`}
                   </button>
                 </div>
               ) : null}
@@ -1106,6 +1125,11 @@ export function JournalApp() {
                 <p className="quiet-meta">Include items from the day, then copy.</p>
               )}
               {draft.body.trim() ? <p className="quiet-meta">Scratch notes included.</p> : null}
+              {unnamedIncluded.length ? (
+                <button type="button" className="text-btn unnamed-prompt" onClick={focusUnnamedVisit}>
+                  {unnamedIncluded.length === 1 ? "Name unnamed visit" : `Name ${unnamedIncluded.length} unnamed visits`}
+                </button>
+              ) : null}
             </div>
             <div className="export-actions">
               <button className="primary" onClick={() => void copyHandoff()}>{copied ? "Copied" : "Copy"}</button>
