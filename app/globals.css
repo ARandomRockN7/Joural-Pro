@@ -242,6 +242,8 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   align-items: center;
   margin-bottom: 0.4rem;
 }
+.pane-head h2 { white-space: nowrap; }
+.pane-handoff button { white-space: nowrap; }
 .pane-tools, .pane-handoff {
   display: flex;
   gap: 0.45rem;
@@ -386,9 +388,14 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   font-size: 0.78rem;
 }
 .place-edit {
-  margin-top: 0.28rem;
+  display: flex;
+  flex-direction: row;
+  gap: 0.4rem;
+  align-items: center;
+  margin-top: 0.22rem;
 }
-.place-edit input { width: 100%; }
+.place-edit span { flex: none; white-space: nowrap; }
+.place-edit input { width: 100%; min-width: 0; padding: 0.28rem 0.45rem; }
 .card.compact .card-actions {
   margin-top: 0;
   flex-direction: row;
@@ -399,6 +406,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   font-size: 0.78rem;
 }
 .card.compact h3 { margin: 0; font-size: 0.98rem; }
+.card.compact h3 .quiet-meta { font-family: var(--sans); font-weight: 500; font-size: 0.78rem; }
 .card.unnamed { border-style: dashed; }
 .card.included { border-color: #c98468; background: #fff8f3; }
 .card.cancelled, .card.context {
@@ -443,6 +451,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
 }
 .note { margin: 0.1rem 0 0.28rem; color: var(--muted); font-size: 0.8rem; }
 .card label { display: flex; flex-direction: column; gap: 0.2rem; color: var(--muted); font-size: 0.76rem; }
+.card label.place-edit { flex-direction: row; align-items: center; }
 .place-line {
   display: flex;
   justify-content: space-between;
@@ -628,13 +637,16 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
   .preview-row .quiet-meta { grid-column: 2; }
   .primary-write textarea { min-height: 120px; }
   .pane-head { align-items: center; flex-wrap: nowrap; }
-  .pane-tools { flex-wrap: nowrap; justify-content: flex-end; }
+  .pane-tools { flex-wrap: nowrap; justify-content: flex-end; min-width: 0; }
   .pane-handoff { flex-wrap: nowrap; }
+  .pane-handoff .quiet-meta { display: none; }
+  .pane-handoff button { padding: 0.34rem 0.55rem; font-size: 0.78rem; }
   .card-scan { grid-template-columns: minmax(0, 1fr) auto; }
   .card-scan .card-time { grid-column: 1; grid-row: 1; }
   .card-scan .card-main { grid-column: 1; grid-row: 2; }
   .card.compact .card-actions { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
   .assoc.compact { padding: 0.3rem 0.5rem; }
+  .assoc-head { flex-wrap: wrap; }
   .assoc.compact .assoc-actions button { padding: 0.26rem 0.45rem; font-size: 0.76rem; }
   .place-chips { margin-bottom: 0.28rem; }
   .world-toggle { padding: 0.22rem 0.5rem; }

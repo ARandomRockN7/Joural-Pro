@@ -415,6 +415,27 @@ export function JournalApp() {
     }));
   }
 
+  function includeAssociation(associationId: string, recordIds: string[]) {
+    snapshot();
+    setDraft((current) => {
+      const selected = new Set(current.selectedIds);
+      let outline = current.outline;
+      for (const id of recordIds) {
+        if (selected.has(id)) continue;
+        selected.add(id);
+        const label = shortLabel(current.records.find((record) => record.id === id));
+        outline = `${outline}${outline ? "\n" : ""}- ${label}`;
+      }
+      return {
+        ...current,
+        confirmedAssociationIds: [...new Set([...current.confirmedAssociationIds, associationId])],
+        selectedIds: [...selected],
+        outline,
+      };
+    });
+    setNotice("");
+  }
+
   function hideRecord(id: string) {
     snapshot();
     setDraft((current) => ({
@@ -513,6 +534,10 @@ export function JournalApp() {
   }
 
   async function copyHandoff() {
+    if (!selectedRecords.length && !draft.body.trim()) {
+      setNotice("Include items from the day, then copy.");
+      return;
+    }
     const text = exportSelected("markdown");
     try {
       await navigator.clipboard.writeText(text);
@@ -838,6 +863,11 @@ export function JournalApp() {
               <div className="assoc-head">
                 <strong>{association.kind === "confirmed" ? "Grouped" : "Nearby"}</strong>
                 <div className="assoc-actions">
+                  {association.recordIds.some((id) => !draft.selectedIds.includes(id)) ? (
+                    <button className="primary" onClick={() => includeAssociation(association.id, association.recordIds)}>
+                      {association.kind === "confirmed" ? "Include grouped" : "Include nearby"}
+                    </button>
+                  ) : null}
                   {association.kind !== "confirmed" ? (
                     <button onClick={() => confirmAssociation(association.id)}>Confirm</button>
                   ) : null}
@@ -937,11 +967,12 @@ export function JournalApp() {
                             ) : (
                               <h3>{title}</h3>
                             )}
+                            {unnamed && duration ? <span className="quiet-meta">{duration}</span> : null}
                             <span className="badge">{typeLabel(record)}</span>
                           </div>
                           {record.type === "voice" && record.text ? <p className="quote">{record.text}</p> : null}
                           {note ? <p className="note">{note}</p> : null}
-                          {(unnamed || record.type === "trip") && duration ? (
+                          {record.type === "trip" && duration ? (
                             <p className="card-meta">{duration}</p>
                           ) : showPlace && !placeRepeatsTitle && !unnamed ? (
                             <button type="button" className="card-meta place-rename" onClick={() => setEditingPlace(record.id)}>
@@ -950,7 +981,7 @@ export function JournalApp() {
                           ) : null}
                           {showPlace && (editingPlace === record.id || unnamed) ? (
                             <label className="place-edit">
-                              {unnamed ? "Name this place" : "Place"}
+                              <span>{unnamed ? "Name this place" : "Place"}</span>
                               <input
                                 autoFocus={editingPlace === record.id}
                                 value={isGenericLabel(record.place) ? "" : record.place || ""}
