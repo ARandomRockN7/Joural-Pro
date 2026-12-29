@@ -438,6 +438,7 @@ export function JournalApp() {
     setDraft((current) => ({
       ...current,
       hiddenIds: [...new Set([...current.hiddenIds, id])],
+      selectedIds: current.selectedIds.filter((item) => item !== id),
       records: current.records.map((record) => (record.id === id ? { ...record, hidden: true } : record)),
     }));
   }
@@ -1131,9 +1132,7 @@ export function JournalApp() {
                           >
                             {included ? "Included" : "Include"}
                           </button>
-                          {included ? null : (
-                            <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
-                          )}
+                          <button className="quiet" onClick={() => hideRecord(record.id)}>Hide</button>
                         </div>
                       </div>
                       {unnamed ? (

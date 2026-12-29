@@ -63,8 +63,8 @@ await clickText(mobile, "Include day");
 await new Promise((r) => setTimeout(r, 300));
 const mobileIncluded = await hideCounts(mobile);
 check(
-  "mobile included stops no longer repeat Hide",
-  mobileIncluded.includedWithHide.length === 0 && mobileIncluded.leftOutWithHide.includes("Walking trip") && mobileIncluded.leftOutWithHide.includes("Driving trip") && mobileIncluded.hides === 2 && !mobileIncluded.overflowX,
+  "mobile included stops offer Hide beside Included",
+  mobileIncluded.includedWithHide.includes("Home") && mobileIncluded.leftOutWithHide.includes("Walking trip") && mobileIncluded.leftOutWithHide.includes("Driving trip") && mobileIncluded.hides === 5 && !mobileIncluded.overflowX,
   JSON.stringify(mobileIncluded),
 );
 await shot(mobile, "mobile-timeline-included");
@@ -91,7 +91,7 @@ await mobile.evaluate(() => {
 });
 await new Promise((r) => setTimeout(r, 250));
 const afterTrip = await hideCounts(mobile);
-check("including a trip by hand removes Hide from that trip", !afterTrip.leftOutWithHide.includes("Walking trip") && afterTrip.leftOutWithHide.includes("Driving trip"), JSON.stringify(afterTrip));
+check("including a trip by hand keeps quiet Hide on that trip", afterTrip.includedWithHide.includes("Walking trip") && afterTrip.leftOutWithHide.includes("Driving trip"), JSON.stringify(afterTrip));
 await new Promise((r) => setTimeout(r, 2100));
 await clickText(mobile, "Copy for Day One");
 await new Promise((r) => setTimeout(r, 280));
@@ -107,14 +107,8 @@ await new Promise((r) => setTimeout(r, 500));
 await clickText(ordinary, "Include day");
 await new Promise((r) => setTimeout(r, 280));
 const ordinaryIncluded = await hideCounts(ordinary);
-check("ordinary included day no longer repeats Hide", ordinaryIncluded.hides === 0 && ordinaryIncluded.includedWithHide.length === 0 && !ordinaryIncluded.overflowX, JSON.stringify(ordinaryIncluded));
+check("ordinary included day offers Hide on included stops", ordinaryIncluded.hides === 6 && ordinaryIncluded.includedWithHide.includes("Paper Studio") && !ordinaryIncluded.overflowX, JSON.stringify(ordinaryIncluded));
 await shot(ordinary, "mobile-ordinary-included");
-await ordinary.evaluate(() => {
-  [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Included")?.click();
-});
-await new Promise((r) => setTimeout(r, 250));
-const leftOut = await hideCounts(ordinary);
-check("leaving a stop out brings Hide back on that card", leftOut.hides === 1 && leftOut.leftOutWithHide.includes("Paper Studio"), JSON.stringify(leftOut));
 await ordinary.evaluate(() => {
   [...document.querySelectorAll("[data-record='visit-1'] button")].find((b) => b.textContent === "Hide")?.click();
 });
@@ -135,8 +129,8 @@ await clickText(desktop, "Include day");
 await new Promise((r) => setTimeout(r, 280));
 const desktopIncluded = await hideCounts(desktop);
 check(
-  "desktop included stops no longer repeat Hide",
-  desktopIncluded.includedWithHide.length === 0 && desktopIncluded.hides === 2 && desktopIncluded.leftOutWithHide.includes("Walking trip"),
+  "desktop included stops offer Hide beside Included",
+  desktopIncluded.includedWithHide.includes("Home") && desktopIncluded.hides === 5 && desktopIncluded.leftOutWithHide.includes("Walking trip"),
   JSON.stringify(desktopIncluded),
 );
 await clickText(desktop, "Download Markdown");

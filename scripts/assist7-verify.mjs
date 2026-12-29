@@ -76,7 +76,7 @@ const desktopPrompt = await desktop.evaluate(() => {
   };
 });
 check("desktop included timeline offers name unnamed visit", /Name unnamed visit/.test(desktopPrompt.text) && (desktopPrompt.top ?? 999) < 280, JSON.stringify(desktopPrompt));
-check("desktop hide stays on stops left out of the handoff", desktopPrompt.hideQuiet && !desktopPrompt.includedHide && desktopPrompt.tripHide, JSON.stringify(desktopPrompt));
+check("desktop included stops offer quiet Hide", desktopPrompt.hideQuiet && desktopPrompt.includedHide && desktopPrompt.tripHide, JSON.stringify(desktopPrompt));
 
 await clickText(desktop, "Name unnamed visit");
 await new Promise((r) => setTimeout(r, 250));
