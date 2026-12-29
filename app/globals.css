@@ -830,6 +830,7 @@ input[type="date"], input[type="text"], input[type="datetime-local"], input[list
     font-size: 0.875rem;
     white-space: nowrap;
   }
+  .handoff-bar .handoff-remaining { width: 100%; }
   .write-hidden { display: block; margin: 0 0 16px; }
   .export-panel pre { padding: 8px; }
   .timeline-pane .assoc { order: 5; }
