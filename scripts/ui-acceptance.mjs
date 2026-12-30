@@ -49,7 +49,7 @@ async function main() {
 
   await page.goto(BASE, { waitUntil: "networkidle0" });
   await page.waitForSelector("input[type=date]");
-  await page.waitForFunction(() => !document.body.textContent?.includes("Checking sign-in"));
+  await page.waitForFunction(() => document.body.textContent?.includes("Journal Pro"));
   check("opens to date picker", Boolean(await page.$("input[type=date]")), "date input present");
 
   await page.evaluate(() => {

@@ -7,7 +7,7 @@ The two JSON files describe normalized synthetic records for the application. Th
 Load [the ordinary day](samples/ordinary-day.json). The selected date is June 18, 2026 in America/Los_Angeles.
 
 - Include the 8:57 a.m. visit estimate, the 9 a.m. calendar plan, the 9:12 a.m. photo record and the 9:44 a.m. voice note. Suggest an association while keeping the sources distinct.
-- Allow the user to reject the association. Refresh and import again. The rejection must persist for this saved draft.
+- Allow the user to reject the association. Reimporting on the open page keeps the rejection. Refreshing the page starts empty.
 - The planned print request has no completion evidence. The scan-filing task was completed at 6:05 p.m. local time, even though its UTC date is June 19. The photo exactly at the following midnight belongs to June 19.
 - Select only the dictated text and clean up filler. An acceptable entry reads “I looked at both sketches. I liked the quieter one. I still want to see it printed.” Preserve the unresolved choice. Do not add a meeting attendee, an order or a lesson.
 - Export the selected entry. Confirm no unselected captions, place labels, private identifiers, exact coordinates or reflection prompts are present.
@@ -36,7 +36,7 @@ In a fresh session, import [the sample calendar](samples/sample.ics) for June 18
 - Turn off a connector. Keep other records and the editor available. Distinguish “source unavailable” from “no records.”
 - Deny microphone permission. Verify that typing, transcript paste and audio upload still work.
 - Try an undated local photo and an export with an unknown schema. Ask for clarification instead of silently assigning a date or discarding records.
-- Delete a saved test draft. Confirm a second signed-in session loses access and that temporary files are removed according to the stated policy. Verify that the original source files still exist.
+- Refresh the page. Confirm the day is empty and no draft controls remain. Verify that the original source files still exist.
 - Test any proposed Day One ZIP in a disposable journal. Record the platform, date behavior, attachment count and duplicate behavior. A valid ZIP alone does not prove import compatibility.
 
 ## Integration references

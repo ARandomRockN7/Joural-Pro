@@ -20,7 +20,7 @@ async function freshPage(width, height) {
   await page.goto(BASE, { waitUntil: "networkidle0" });
   await page.evaluate(() => sessionStorage.clear());
   await page.reload({ waitUntil: "networkidle0" });
-  await page.waitForFunction(() => !document.body.textContent?.includes("Checking sign-in"));
+  await page.waitForFunction(() => document.body.textContent?.includes("Journal Pro"));
   return page;
 }
 
@@ -36,7 +36,7 @@ await desktop.evaluate(() => {
   const card = document.querySelector("[data-record='voice-1']");
   [...(card?.querySelectorAll("button") ?? [])].find((b) => b.textContent === "Include")?.click();
 });
-await desktop.waitForFunction(() => JSON.parse(sessionStorage.getItem("journal-pro-session") || "{}").draft?.selectedIds?.includes("voice-1"));
+await desktop.waitForFunction(() => document.querySelector("[data-record='voice-1']")?.textContent?.includes("Included"));
 await desktop.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Preview Markdown"))?.click());
 await desktop.waitForSelector("[data-testid=export-preview]");
 const ordinaryExport = await desktop.$eval("[data-testid=export-preview]", (el) => el.textContent || "");
@@ -48,7 +48,7 @@ check(
 
 await desktop.evaluate(() => sessionStorage.clear());
 await desktop.reload({ waitUntil: "networkidle0" });
-await desktop.waitForFunction(() => !document.body.textContent?.includes("Checking sign-in"));
+await desktop.waitForFunction(() => document.body.textContent?.includes("Journal Pro"));
 await desktop.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Load clock-change day"))?.click());
 await desktop.waitForSelector("[data-record='v1']");
 const clocks = await desktop.$$eval("[data-record='p1'], [data-record='p2']", (els) => els.map((el) => el.textContent));
@@ -57,7 +57,7 @@ await desktop.evaluate(() => {
   const card = document.querySelector("[data-record='v1']");
   [...(card?.querySelectorAll("button") ?? [])].find((b) => b.textContent === "Include")?.click();
 });
-await desktop.waitForFunction(() => JSON.parse(sessionStorage.getItem("journal-pro-session") || "{}").draft?.selectedIds?.includes("v1"));
+await desktop.waitForFunction(() => document.querySelector("[data-record='v1']")?.textContent?.includes("Included"));
 await desktop.evaluate(() => {
   [...document.querySelectorAll("button")].find((b) => b.textContent?.includes("Preview text"))?.click();
 });

@@ -1,6 +1,6 @@
 # Journal Pro
 
-Gather one day of context for Day One. Pick a date, pull in what happened, then copy or download the selected notes. The writing pane is a scratchpad, not the journal.
+Convert one day of context for Day One. Pick a date, pull in what happened, then copy or download the selected notes. The page does not store the day.
 
 ## Run
 
@@ -10,15 +10,15 @@ npm test
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. No separate backend process is required beyond the Next.js app. Cloud drafts use Postgres when `DATABASE_URL` is set, and a local PGlite database otherwise.
+Open `http://127.0.0.1:3000`. No database is required.
 
-## First-release workflow
+## Converter workflow
 
 1. Pick a date and time zone. Defaults follow the device, and can be changed for travel.
 2. Import a phone Timeline export, calendar, photos, or notes. Samples stay available for a dry run.
 3. Uncertain timestamps stay flagged for review. Recognized imports go straight onto the day.
-4. Include only the items that should go to Day One. Name any Timeline visit that arrived without a place.
-5. Copy or download Markdown. The handoff keeps the scratch notes and the included items. Session and cloud drafts remain available.
+4. Include only the items that should go to Day One. Include day leaves walking and driving trips out. A trip can still be included by hand. Name any Timeline visit that arrived without a place.
+5. Copy or download Markdown. Refreshing the page starts empty.
 
 Demo samples live in `samples/` and `public/samples/`. They are synthetic and stay separate from personal imports.
 
@@ -34,8 +34,7 @@ Journal Pro uses the Editorial skill. The interface reads tokens from `design/sk
 
 - Imported files are filtered in the browser to the chosen day when practical.
 - Coordinates are not sent to an external map unless you consent, and this release still does not load third-party tiles.
-- Draft APIs send `Cache-Control: private, no-store`.
-- Cloud drafts are keyed to the signed-in viewer, expire after the retention window, and can be deleted.
+- The open page holds the current day in memory only. Refreshing clears it.
 - Day One ZIP export is not offered as verified. Copy and Markdown are the supported handoff.
 
 ## Configuration

@@ -9,9 +9,6 @@ flowchart LR
   window --> timeline
   timeline --> writer[Scratch notes and cleanup]
   writer --> export[Selected handoff for Day One]
-  writer --> session[Session draft]
-  writer --> api[Private draft API]
-  api --> db[(Postgres or local PGlite)]
 ```
 
 ## Day bounds
@@ -20,11 +17,11 @@ Each local midnight is computed in the selected IANA zone. The day is `[start, n
 
 ## Evidence
 
-Calendar items are plans. Photos do not prove attendance. Associations start as suggestions. Rejections and corrections are stored on the draft so refresh and reimport keep them.
+Calendar items are plans. Photos do not prove attendance. Associations start as suggestions. Rejections and corrections last only while the page stays open.
 
 ## Storage
 
-Session drafts stay in `sessionStorage`. Cloud drafts go through `/api/drafts`, require the published app identity, and expire. Temporary rows are removed on cleanup. Original user files are never deleted by the app.
+The converter keeps the current day in memory. Refreshing the page starts empty. There is no session draft, cloud draft, or saved day.
 
 ## Connectors
 

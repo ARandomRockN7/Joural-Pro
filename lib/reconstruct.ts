@@ -51,9 +51,9 @@ export function reconstructDay(options: {
   };
 }
 
-export function emptyDraft(date: string, timeZone: string, storage: "session" | "cloud" = "session"): DayDraft {
+export function emptyDraft(date: string, timeZone: string): DayDraft {
   return {
-    id: `${storage}:${date}:${timeZone}`,
+    id: `${date}:${timeZone}`,
     date,
     timeZone,
     records: [],
@@ -70,7 +70,6 @@ export function emptyDraft(date: string, timeZone: string, storage: "session" | 
     headings: [],
     callouts: [],
     entryDate: date,
-    storage,
     updatedAt: new Date().toISOString(),
     rawAudioIds: [],
   };

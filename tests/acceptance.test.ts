@@ -44,7 +44,7 @@ describe("1. Reconstruct a normal day", () => {
     expect(new Set(first.dayRecords.map((record) => record.id)).size).toBe(first.dayRecords.length);
   });
 
-  it("keeps a rejected association after refresh and reimport", () => {
+  it("keeps a rejected association after reimport on the open page", () => {
     const associationId = first.associations[0].id;
     const reimported = parseNormalizedJson(loadJson("ordinary-day.json"), { date, timeZone, source: "demo" });
     const again = reconstructDay({

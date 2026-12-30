@@ -24,7 +24,7 @@ async function fresh(width, height) {
   await page.goto(BASE, { waitUntil: "networkidle0", timeout: 60000 });
   await page.evaluate(() => sessionStorage.clear());
   await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
-  await page.waitForFunction(() => !document.body.textContent?.includes("Checking sign-in"));
+  await page.waitForFunction(() => document.body.textContent?.includes("Journal Pro"));
   const origin = new URL(BASE).origin;
   await page.browserContext().overridePermissions(origin, ["clipboard-read", "clipboard-write", "clipboard-sanitized-write"]);
   return page;

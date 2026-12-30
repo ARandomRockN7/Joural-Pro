@@ -114,7 +114,6 @@ export interface DayDraft {
   headings: string[];
   callouts: string[];
   entryDate: string;
-  storage: "session" | "cloud";
   updatedAt: string;
   rawAudioIds: string[];
 }

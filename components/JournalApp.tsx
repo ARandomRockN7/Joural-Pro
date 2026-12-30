@@ -39,7 +39,7 @@ import {
 import { cleanDictation } from "@/lib/transcript";
 import type { DayDraft, ImportIssue, JournalRecord, SourceStatus } from "@/lib/types";
 
-const STORAGE_KEY = "journal-pro-session";
+const LEGACY_STORAGE_KEY = "journal-pro-session";
 const ZONES = [
   "America/Los_Angeles",
   "America/Denver",
@@ -75,8 +75,6 @@ export function JournalApp() {
   const [history, setHistory] = useState<HistorySnap[]>([]);
   const [metrics, setMetrics] = useState<{ timelineMs?: number; draftMs?: number }>({});
   const [micState, setMicState] = useState("Microphone idle");
-  const [viewer, setViewer] = useState("Checking sign-in…");
-  const [storage, setStorage] = useState<"session" | "cloud">("session");
   const [exportText, setExportText] = useState("");
   const [handoffPreviewOpen, setHandoffPreviewOpen] = useState(false);
   const [sourcesOpen, setSourcesOpen] = useState(false);
@@ -113,33 +111,18 @@ export function JournalApp() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    sessionStorage.removeItem(LEGACY_STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     const localDate = deviceLocalDate();
     const localZone = deviceTimeZone();
-    const saved = sessionStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved) as { date: string; timeZone: string; draft: DayDraft };
-      setDate(parsed.date);
-      setTimeZone(parsed.timeZone);
-      setDraft(parsed.draft);
-    } else {
-      setDate(localDate);
-      setTimeZone(localZone);
-      setDraft(emptyDraft(localDate, localZone));
-    }
+    setDate(localDate);
+    setTimeZone(localZone);
+    setDraft(emptyDraft(localDate, localZone));
     setReady(true);
-    fetch("/api/me")
-      .then((res) => res.json())
-      .then((data) => setViewer(data.signedIn ? `Signed in as ${data.name || "viewer"}` : "Session only"))
-      .catch(() => setViewer("Session only"));
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
   }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ date, timeZone, draft }));
-  }, [date, timeZone, draft, ready]);
 
   useEffect(() => {
     if (!ready) return;
@@ -236,7 +219,7 @@ export function JournalApp() {
         ? parseTimelineExport(timelineRaw.current, { date: nextDate, timeZone: nextZone }).records
         : current.records.filter((record) => record.source === "maps-timeline");
       return {
-        ...emptyDraft(nextDate, nextZone, current.storage),
+        ...emptyDraft(nextDate, nextZone),
         records: [...kept, ...timelineRecords],
         corrections: current.corrections,
         rejectedAssociationIds: current.rejectedAssociationIds,
@@ -248,7 +231,6 @@ export function JournalApp() {
         originalDictation: current.date === nextDate ? current.originalDictation : "",
         cleanedDictation: current.date === nextDate ? current.cleanedDictation : "",
         entryDate: nextDate,
-        storage: current.storage,
       };
     });
   }
@@ -657,46 +639,6 @@ export function JournalApp() {
     } catch {
       setNotice("Copy failed. Use Download Markdown instead.");
     }
-  }
-
-  async function saveCloud() {
-    const payload = { ...draft, date, timeZone, storage: "cloud" as const };
-    const response = await fetch("/api/drafts", {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ id: payload.id.replace("session:", "cloud:"), payload }),
-    });
-    if (!response.ok) {
-      setNotice("Cloud draft could not be saved. The session draft is still in this browser.");
-      return;
-    }
-    setStorage("cloud");
-    setDraft((current) => ({ ...current, storage: "cloud", id: current.id.replace("session:", "cloud:") }));
-    setNotice("Cloud draft saved. It stays private and expires.");
-  }
-
-  async function resumeCloud() {
-    const id = `cloud:${date}:${timeZone}`;
-    const response = await fetch(`/api/drafts/${encodeURIComponent(id)}`);
-    if (!response.ok) {
-      setNotice("No cloud draft is available for this day.");
-      return;
-    }
-    const data = await response.json();
-    setDraft(data.payload as DayDraft);
-    setStorage("cloud");
-    setNotice("Cloud draft resumed.");
-  }
-
-  async function deleteCloud() {
-    const id = draft.id.startsWith("cloud:") ? draft.id : `cloud:${date}:${timeZone}`;
-    await fetch(`/api/drafts/${encodeURIComponent(id)}`, { method: "DELETE" });
-    sessionStorage.removeItem(STORAGE_KEY);
-    setDraft(emptyDraft(date, timeZone, "session"));
-    setStorage("session");
-    setExportText("");
-    setHandoffPreviewOpen(false);
-    setNotice("Draft deleted. Original imported files were left unchanged.");
   }
 
   async function startMic() {
@@ -1355,19 +1297,12 @@ export function JournalApp() {
             </div>
           ) : null}
           <details className="details-quiet">
-            <summary>Drafts and extras</summary>
+            <summary>Extras</summary>
             <label className="editor-block">
               Entry date
               <input type="date" value={draft.entryDate} onChange={(event) => setDraft((current) => ({ ...current, entryDate: event.target.value }))} />
             </label>
-            <p className="quiet-meta">{storage === "cloud" ? "Cloud draft" : "Session draft"} · {viewer}</p>
-            <div className="draft-actions">
-              <button onClick={() => { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ date, timeZone, draft })); setNotice("Session draft saved in this browser."); }}>Save draft</button>
-              <button onClick={() => void saveCloud()}>Save cloud draft</button>
-              <button onClick={() => void resumeCloud()}>Resume cloud draft</button>
-              <button onClick={() => void deleteCloud()}>Delete draft</button>
-              <button onClick={() => { setStorage("session"); setDraft((current) => ({ ...current, storage: "session" })); setNotice("Using a session-only draft."); }}>Session only</button>
-            </div>
+            <p className="quiet-meta">This page keeps the day only while it is open. Refreshing starts empty.</p>
             <p className="quiet-meta">Optional reflection questions stay out of the handoff.</p>
             <ul>{REFLECTION_PROMPTS.map((prompt) => <li key={prompt}>{prompt}</li>)}</ul>
             <p>{DAYONE_EXPORT_STATUS.reason}</p>

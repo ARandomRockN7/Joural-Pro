@@ -4,7 +4,7 @@ export const FOLLOW_ON_SOURCES = new Set(["outlook", "google-photos", "notion"])
 
 export const DEFAULT_SOURCES: SourceStatus[] = [
   { id: "demo", label: "Synthetic samples", enabled: true, state: "ready", detail: "Demo records stay separate from personal imports." },
-  { id: "local-json", label: "Local JSON", enabled: true, state: "ready", detail: "Normalized journal JSON stays on this device until you save a cloud draft." },
+  { id: "local-json", label: "Local JSON", enabled: true, state: "ready", detail: "Normalized journal JSON stays in this open page until you copy or download." },
   { id: "local-photos", label: "Local photos", enabled: true, state: "ready", detail: "Selected photos only. The library is not searched." },
   { id: "calendar-file", label: "Calendar file", enabled: true, state: "ready", detail: "ICS import works when calendar sign-in is unavailable." },
   { id: "maps-timeline", label: "Maps Timeline export", enabled: true, state: "ready", detail: "Phone export is filtered to this day in the browser. Coordinates stay on this device." },
